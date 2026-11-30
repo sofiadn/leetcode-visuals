@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary Search: Koko Eating Bananas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Binary Search · <a href="https://leetcode.com/problems/koko-eating-bananas/">LC 875 Koko Eating Bananas</a></p>
+  <h1>What's the slowest speed that still finishes in time?</h1>
+  <p class="intro">Koko has piles of 3, 6, 7 and 11 bananas and 8 hours. Each hour she eats up to <i>speed</i> bananas from one pile. Rather than try every speed, we <b>binary search the answer</b>: test the middle speed, and throw away the half that can't contain the slowest speed that works.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>Testing the middle speed</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>mid: the speed being tested</span>
+        <span><i class="sw" style="background:var(--bluefill);border:1px solid var(--blue)"></i>still possible</span>
+        <span><i class="sw" style="background:var(--grey)"></i>ruled out</span>
+        <span><i class="sw" style="background:var(--green)"></i>answer</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>If speed s finishes in time, every faster speed does too. That yes/no line ("no, no, no, yes, yes…") is sorted, so binary search finds the first "yes" in O(log max) checks, each costing O(n).</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>"Minimum X such that it works." Bouquets (1482), Ship Packages (1011) and Split Array (410) are the same shape. Rotated Array (33) and Peak Element (162) search an index instead of an answer.</p></div>
+    <div class="card"><h3>Python</h3><pre>lo, hi = 1, max(piles)
+while lo &lt; hi:
+    mid = (lo + hi) // 2
+    hours = sum(ceil(p / mid) for p in piles)
+    if hours &lt;= h:
+        hi = mid      # fits: try slower
+    else:
+        lo = mid + 1  # too slow
+return lo</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const piles = [3, 6, 7, 11], H = 8, EXPECTED = 4;
+  const MAX = Math.max(...piles), steps = [];
+  let lo = 1, hi = MAX;
+  const snap = (msg, tone, extra = {}) => steps.push(Object.assign({lo, hi, mid: null, msg, tone}, extra));
+
+  snap(`The answer is somewhere between speed 1 and speed ${MAX} (the biggest pile: at that speed every pile takes 1 hour).`, "");
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    const per = piles.map(p => Math.ceil(p / mid)), hours = per.reduce((a, b) => a + b, 0);
+    snap(`Range is ${lo}–${hi}. Test the middle: speed ${mid}.`, "blue", {mid, per, hours, showCheck: true});
+    if (hours <= H) {
+      snap(`At speed ${mid} it takes ${hours} hours, within ${H}. It works, so the answer is ${mid} or slower: keep ${lo}–${mid}.`, "green", {mid, per, hours, showCheck: true, verdict: "fits"});
+      hi = mid;
+    } else {
+      snap(`At speed ${mid} it takes ${hours} hours, more than ${H}. Too slow, and anything slower is worse: keep ${mid + 1}–${hi}.`, "red", {mid, per, hours, showCheck: true, verdict: "slow"});
+      lo = mid + 1;
+    }
+  }
+  snap(`The range has shrunk to a single speed: ${lo}. That's the slowest speed that still finishes in ${H} hours.`, "green", {done: true, result: `Answer: ${SV.tok(lo, "green")}`});
+
+  function draw(s) {
+    const cw = 52, x0 = 44;
+    let out = "";
+    for (let v = 1; v <= MAX; v++) {
+      const x = x0 + (v - 1) * cw;
+      const inRange = v >= s.lo && v <= s.hi;
+      let fill = inRange ? "var(--bluefill)" : "var(--card)", stroke = inRange ? "var(--blue)" : "var(--line)", text = inRange ? "var(--ink)" : "var(--grey)";
+      if (v === s.mid) { fill = "var(--blue)"; stroke = fill; text = "var(--onc)"; }
+      if (s.done && v === s.lo) { fill = "var(--green)"; stroke = fill; text = "var(--onc)"; }
+      out += `<rect x="${x}" y="40" width="${cw - 6}" height="46" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
+             `<text x="${x + (cw - 6) / 2}" y="70" text-anchor="middle" font-size="18" font-weight="700" fill="${text}">${v}</text>`;
+    }
+    const cx = v => x0 + (v - 1) * cw + (cw - 6) / 2;
+    out += `<text x="${x0}" y="26" font-size="14" fill="var(--muted)">speed (bananas per hour)</text>`;
+    if (!s.done) {
+      out += `<text x="${cx(s.lo)}" y="112" text-anchor="middle" font-size="15" font-weight="700" fill="var(--blue)">lo</text>` +
+             `<text x="${cx(s.hi)}" y="${s.lo === s.hi ? 130 : 112}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--blue)">hi</text>`;
+      if (s.mid) out += `<text x="${cx(s.mid)}" y="${s.mid === s.lo || s.mid === s.hi ? 130 : 112}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--blue)">mid</text>`;
+    }
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 140">${out}</svg>`;
+
+    let st = "";
+    if (s.showCheck) {
+      st += `<table class="kv"><tr><th>pile</th>${piles.map(p => `<td>${p}</td>`).join("")}</tr>` +
+            `<tr><th>hours at ${s.mid}/h</th>${s.per.map(q => `<td>${q}</td>`).join("")}</tr></table>` +
+            `<p style="margin:10px 0 0">Total <b>${s.hours}</b> hours vs limit <b>${H}</b> → ` +
+            (s.verdict ? SV.tok(s.verdict === "fits" ? "fits ✓" : "too slow ✗", s.verdict === "fits" ? "green" : "red") : "?") + `</p>`;
+    } else {
+      st += `<p class="lbl">piles</p>${piles.map(p => SV.tok(p)).join("")}<p class="lbl">hours allowed: ${H}</p>`;
+    }
+    document.getElementById("state").innerHTML = st;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: lo});
+})();
+</script>
+</body>
+</html>

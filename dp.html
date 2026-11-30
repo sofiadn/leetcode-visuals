@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DP: House Robber</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">DP · <a href="https://leetcode.com/problems/house-robber/">LC 198 House Robber</a></p>
+  <h1>Most loot without robbing two neighbours</h1>
+  <p class="intro">Walk down the street. At each house there are only two choices: <b>skip it</b> and keep the best total from the previous house, or <b>rob it</b> and add its money to the best total from two houses back. Write the better one in a table, and every later house reuses it.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>The choice at this house</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>house being decided</span>
+        <span><i class="sw" style="border:2px solid var(--red)"></i>cells being compared</span>
+        <span><i class="sw" style="background:var(--green)"></i>robbed in the best plan</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>Define <code>best[i]</code> = most loot from houses 0..i. Then <code>best[i] = max(best[i−1], best[i−2] + money[i])</code>. Each cell needs only earlier cells, so fill left to right: O(n), and O(1) space if you keep just two numbers.</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>"Best / count over choices" with overlapping subproblems. Coin Change (322) and LIS (300) are 1D tables. LCS (1143) and Edit Distance (72) are 2D grids. Burst Balloons (312) is interval DP.</p></div>
+    <div class="card"><h3>Python</h3><pre>prev2 = prev1 = 0
+for x in money:
+    prev2, prev1 = prev1, max(prev1, prev2 + x)
+return prev1</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const money = [2, 7, 9, 3, 1], EXPECTED = 12, n = money.length;
+  const steps = [], best = Array(n).fill(null);
+  const get = i => i < 0 ? 0 : best[i];
+  const snap = (i, msg, tone, extra = {}) => steps.push(Object.assign({i, msg, tone, best: best.slice()}, extra));
+
+  snap(-1, "Five houses. The table is empty. Before the street starts, the best loot is 0.", "");
+  for (let i = 0; i < n; i++) {
+    const skip = get(i - 1), rob = get(i - 2) + money[i];
+    snap(i, `House ${i} has $${money[i]}. Skip it → keep $${skip} (best up to house ${i - 1 < 0 ? "−" : i - 1}). Rob it → $${get(i - 2)} (best up to house ${i - 2 < 0 ? "−" : i - 2}) + $${money[i]} = $${rob}.`,
+         "blue", {skip, rob, compare: true});
+    best[i] = Math.max(skip, rob);
+    snap(i, `${rob > skip ? `Robbing wins: $${rob} > $${skip}.` : `Skipping wins: $${skip} ≥ $${rob}.`} best[${i}] = $${best[i]}.`, "green", {skip, rob, compare: true, chose: rob > skip ? "rob" : "skip"});
+  }
+  // walk back to find which houses were robbed
+  const robbed = []; for (let i = n - 1; i >= 0;) { if (get(i) === get(i - 1)) i--; else { robbed.unshift(i); i -= 2; } }
+  snap(n, `The last cell is the answer: $${best[n - 1]}. Walking the table backwards shows the plan: rob houses ${robbed.join(", ")} ($${robbed.map(i => money[i]).join(" + $")}).`,
+       "green", {robbed, result: `Answer: ${SV.tok("$" + best[n - 1], "green")}`});
+
+  function draw(s) {
+    const cw = 110, x0 = 110;
+    let o = "";
+    o += `<text x="4" y="66" font-size="13" fill="var(--muted)">money</text><text x="4" y="150" font-size="13" fill="var(--muted)">best</text>`;
+    money.forEach((m, j) => {
+      const x = x0 + j * cw;
+      // house: roof + body
+      let fill = "var(--card)", stroke = "var(--ink)", text = "var(--ink)";
+      if (j > s.i && !s.robbed) { stroke = "var(--line)"; text = "var(--muted)"; }
+      if (j === s.i) { fill = "var(--blue)"; stroke = fill; text = "var(--onc)"; }
+      if (s.robbed && s.robbed.includes(j)) { fill = "var(--green)"; stroke = fill; text = "var(--onc)"; }
+      o += `<path d="M${x - 34} 44 L${x} 14 L${x + 34} 44 Z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>` +
+           `<rect x="${x - 30}" y="44" width="60" height="36" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
+           `<text x="${x}" y="68" text-anchor="middle" font-size="18" font-weight="700" fill="${text}">$${m}</text>` +
+           `<text x="${x}" y="100" text-anchor="middle" font-size="13" fill="var(--muted)">house ${j}</text>`;
+      const cmp = s.compare && (j === s.i - 1 || j === s.i - 2);
+      const v = s.best[j];
+      o += `<rect x="${x - 34}" y="122" width="68" height="44" rx="8" fill="${j === s.i && v != null ? "var(--greenfill)" : "var(--bg)"}" stroke="${cmp ? "var(--red)" : "var(--line)"}" stroke-width="${cmp ? 3 : 2}"/>` +
+           `<text x="${x}" y="150" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${v == null ? "" : "$" + v}</text>`;
+    });
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 176">${o}</svg>`;
+    let st = "";
+    if (s.compare) {
+      st = `<table class="kv"><tr><th></th><th>how</th><th>total</th></tr>` +
+           `<tr class="${s.chose === "skip" ? "green" : ""}"><th>skip</th><td>best[${s.i - 1}]</td><td>$${s.skip}</td></tr>` +
+           `<tr class="${s.chose === "rob" ? "green" : ""}"><th>rob</th><td>best[${s.i - 2}] + $${money[s.i]}</td><td>$${s.rob}</td></tr></table>` +
+           `<p class="lbl">best[−1] and best[−2] count as $0 (no houses yet)</p>`;
+    } else if (s.robbed) {
+      st = `<p class="lbl">best plan</p><div>${s.robbed.map(i => SV.tok(`house ${i}: $${money[i]}`, "green")).join("")}</div>`;
+    } else st = `<p class="lbl">best[i] = max(best[i−1], best[i−2] + money[i])</p>`;
+    document.getElementById("state").innerHTML = st;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: best[n - 1]});
+})();
+</script>
+</body>
+</html>

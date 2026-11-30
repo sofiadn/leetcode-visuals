@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backtracking: Subsets</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Backtracking · <a href="https://leetcode.com/problems/subsets/">LC 78 Subsets</a></p>
+  <h1>Every way to pack a bag from {1, 2, 3}</h1>
+  <p class="intro">Walk past the items one at a time and make a yes/no choice for each: <b>take it</b> or <b>skip it</b>. Go deep down one path until every item is decided, write down the bag, then <b>back up</b> (undo the last choice) and try the other branch.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>Current path and results</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>where we are now</span>
+        <span><i class="sw" style="border:2px solid var(--ink)"></i>visited</span>
+        <span><i class="sw" style="background:var(--green)"></i>complete bag recorded</span>
+        <span><i class="sw" style="background:var(--red)"></i>backing up</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>Choose → explore → <b>un-choose</b>. One shared <code>path</code> list is appended before recursing and popped after, so each branch starts clean. n items mean 2ⁿ leaves, so O(n · 2ⁿ) total.</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>"Generate all…" Permutations (46) chooses which unused item goes next. Combination Sum (39) and Palindrome Partitioning (131) prune bad branches early. N-Queens (51) undoes a queen placement on backtrack.</p></div>
+    <div class="card"><h3>Python</h3><pre>res, path = [], []
+def dfs(i):
+    if i == len(nums):
+        res.append(path[:])
+        return
+    path.append(nums[i])   # take
+    dfs(i + 1)
+    path.pop()             # undo
+    dfs(i + 1)             # skip
+dfs(0)
+return res</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const nums = [1, 2, 3], N = nums.length;
+  const EXPECTED = [[1, 2, 3], [1, 2], [1, 3], [1], [2, 3], [2], [3], []];
+  // decision tree in heap layout: left child = take, right child = skip
+  const steps = [], res = [], path = [], visited = new Set(), leaves = new Set(), label = {};
+  const snap = (node, msg, tone, extra = {}) => steps.push(Object.assign({node, msg, tone, path: path.slice(), visited: new Set(visited),
+    leaves: new Set(leaves), res: res.map(r => r.slice())}, extra));
+  const fmt = a => a.length ? a.join(",") : "∅";
+
+  function dfs(i, node) {
+    visited.add(node); label[node] = fmt(path);
+    if (i === N) {
+      res.push(path.slice()); leaves.add(node);
+      snap(node, `All ${N} items decided. Record the bag {${path.join(", ")}}${path.length ? "" : " (empty)"}.`, "green");
+      return;
+    }
+    path.push(nums[i]);
+    snap(node, `At bag {${path.slice(0, -1).join(", ")}}, deciding on ${nums[i]}: take it. Bag is now {${path.join(", ")}}.`, "blue", {going: 2 * node + 1});
+    dfs(i + 1, 2 * node + 1);
+    path.pop();
+    snap(node, `Back up to bag {${path.join(", ")}}: undo taking ${nums[i]}. Now try the other branch: skip ${nums[i]}.`, "red", {going: 2 * node + 2});
+    dfs(i + 1, 2 * node + 2);
+  }
+  // initial snapshot before anything
+  steps.push({node: null, msg: "Start with an empty bag at the top of the decision tree. Each level decides one item: left = take, right = skip.", tone: "",
+    path: [], visited: new Set(), leaves: new Set(), res: []});
+  // labels of all nodes for display
+  (function lab(i, node, p) { label[node] = fmt(p); if (i < N) { lab(i + 1, 2 * node + 1, [...p, nums[i]]); lab(i + 1, 2 * node + 2, p); } })(0, 0, []);
+  dfs(0, 0);
+  snap(null, `Done! All ${res.length} = 2³ subsets found.`, "green", {result: res.map(r => SV.tok(`{${r.join(",")}}`, "green")).join("")});
+
+  function draw(s) {
+    const count = 2 ** (N + 1) - 1;
+    document.getElementById("stage").innerHTML = SV.tree({count, depth: N + 1, W: 660, gap: 72, r: 24, font: 13,
+      edge: p => p % 2 ? `+${nums[Math.floor(Math.log2(p + 1)) - 1]}` : "skip",
+      node: p => {
+        const C = SV.C(s.tone);
+        if (p === s.node) return {label: label[p], fill: C, stroke: C, text: "var(--onc)"};
+        if (s.leaves.has(p)) return {label: label[p], fill: "var(--greenfill)", stroke: "var(--green)"};
+        if (s.visited.has(p)) return {label: label[p], stroke: "var(--ink)"};
+        return {label: label[p], stroke: "var(--line)", text: "var(--muted)"};
+      }});
+    document.getElementById("state").innerHTML =
+      `<p class="lbl">current path (bag)</p><div>${s.path.length ? s.path.map(v => SV.tok(v, "blue")).join("") : '<span class="lbl">(empty)</span>'}</div>` +
+      `<p class="lbl">subsets recorded (${s.res.length} of ${2 ** N})</p><div>${s.res.length ? s.res.map(r => SV.tok(`{${r.join(",")}}`, "green")).join("") : '<span class="lbl">none yet</span>'}</div>`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: res});
+})();
+</script>
+</body>
+</html>

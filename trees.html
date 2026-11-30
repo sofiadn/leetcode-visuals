@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trees: Binary Tree Level Order Traversal</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Trees · <a href="https://leetcode.com/problems/binary-tree-level-order-traversal/">LC 102 Binary Tree Level Order Traversal</a></p>
+  <h1>Read the tree one floor at a time</h1>
+  <p class="intro">Think of the tree as a building: read every room on floor 0, then floor 1, and so on. A <b>queue</b> does this. Before each floor, the queue holds exactly that floor's nodes. As we take each one out, its children join the back, ready for the next floor.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>Queue and output</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>being taken out now</span>
+        <span><i class="sw" style="border:2px solid var(--blue)"></i>waiting in the queue</span>
+        <span><i class="sw" style="background:var(--green)"></i>recorded</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>BFS with a queue. Before each floor, read <code>len(queue)</code>: that many nodes belong to this floor, and everything added during the loop belongs to the next one. Every node goes in and out once: O(n).</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>Right Side View (199) keeps the last node of each floor. Vertical Order (987) and Serialize (297) also walk level by level. Validate BST (98) and Path Sum II (113) use DFS instead.</p></div>
+    <div class="card"><h3>Python</h3><pre>res, q = [], deque([root])
+while q:
+    level = []
+    for _ in range(len(q)):
+        node = q.popleft()
+        level.append(node.val)
+        if node.left:  q.append(node.left)
+        if node.right: q.append(node.right)
+    res.append(level)
+return res</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  // full tree in heap layout: children of p are 2p+1, 2p+2
+  const vals = [3, 9, 20, 1, 4, 15, 7], EXPECTED = [[3], [9, 20], [1, 4, 15, 7]];
+  const steps = [], res = [], done = new Set();
+  let q = [0], level = [];
+  const kids = p => [2 * p + 1, 2 * p + 2].filter(c => c < vals.length);
+  const snap = (msg, tone, cur, extra = {}) => steps.push(Object.assign({msg, tone, cur, q: q.slice(), done: new Set(done),
+    level: level.slice(), res: res.map(l => l.slice())}, extra));
+
+  snap("Start with the root, 3, alone in the queue.", "", null);
+  let floor = 0;
+  while (q.length) {
+    const size = q.length; level = [];
+    snap(`Floor ${floor}: the queue holds ${size} node${size > 1 ? "s" : ""} (${q.map(p => vals[p]).join(", ")}). That's exactly this floor.`, "blue", null, {floorStart: true});
+    for (let n = 0; n < size; n++) {
+      const p = q.shift();
+      level.push(vals[p]); done.add(p);
+      const ks = kids(p); q.push(...ks);
+      snap(`Take ${vals[p]} from the front and record it.` + (ks.length ? ` Its children ${ks.map(c => vals[c]).join(" and ")} join the back of the queue.` : " It has no children."), "blue", p);
+    }
+    res.push(level.slice());
+    snap(`Floor ${floor} is done: [${level.join(", ")}].`, "green", null);
+    floor++;
+  }
+  level = [];
+  snap(`The queue is empty. Result: ${JSON.stringify(res).replace(/,/g, ", ")}.`, "green", null, {result: res.map(l => SV.tok("[" + l.join(", ") + "]", "green")).join(" ")});
+
+  function draw(s) {
+    const svg = SV.tree({count: vals.length, depth: 3, W: 660, gap: 70, r: 22, node: p => {
+      if (p === s.cur) return {label: vals[p], fill: "var(--blue)", stroke: "var(--blue)", text: "var(--onc)"};
+      if (s.done.has(p)) return {label: vals[p], fill: "var(--green)", stroke: "var(--green)", text: "var(--onc)"};
+      if (s.q.includes(p)) return {label: vals[p], stroke: "var(--blue)"};
+      return {label: vals[p], stroke: "var(--line)", text: "var(--muted)"};
+    }});
+    const floors = [0, 1, 2].map(f => `<text x="2" y="${30 + f * 70 + 5}" font-size="12" fill="var(--muted)">floor ${f}</text>`).join("");
+    document.getElementById("stage").innerHTML = svg.replace("</svg>", floors + "</svg>");
+    document.getElementById("state").innerHTML =
+      `<p class="lbl">queue (front on the left)</p><div>${s.q.length ? s.q.map(p => SV.tok(vals[p])).join("") : '<span class="lbl">(empty)</span>'}</div>` +
+      `<p class="lbl">current floor</p><div>${s.level.length ? s.level.map(v => SV.tok(v, "blue")).join("") : '<span class="lbl">—</span>'}</div>` +
+      `<p class="lbl">output</p><div>${s.res.length ? s.res.map(l => SV.tok("[" + l.join(", ") + "]", "green")).join("") : '<span class="lbl">[]</span>'}</div>`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: res});
+})();
+</script>
+</body>
+</html>

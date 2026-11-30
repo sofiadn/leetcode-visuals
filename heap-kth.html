@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heap: Kth Largest Element</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Heap · <a href="https://leetcode.com/problems/kth-largest-element-in-an-array/">LC 215 Kth Largest Element in an Array</a></p>
+  <h1>Who's 2nd largest? Keep a VIP room of 2</h1>
+  <p class="intro">A VIP room fits only k = 2 people. The bouncer keeps them in a <b>min-heap</b>, so the <i>smallest</i> VIP is always at the door. When the room overflows, that smallest one gets thrown out. At the end, the person at the door is the 2nd largest.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>The VIP room (min-heap, size ≤ k)</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>joining / moving</span>
+        <span><i class="sw" style="background:var(--red)"></i>thrown out</span>
+        <span><i class="sw" style="background:var(--green)"></i>answer</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>A min-heap of size k holds the k largest seen so far, and its root is the smallest of them: the kth largest. Each push/pop costs O(log k), so O(n log k) total. Much cheaper than sorting when k is small.</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>"Top k", "next most frequent", "always grab the biggest." Sort Characters by Frequency (451) and Task Scheduler (621) pop by count. Find Median (295) balances two heaps.</p></div>
+    <div class="card"><h3>Python</h3><pre>heap = []
+for x in nums:
+    heapq.heappush(heap, x)
+    if len(heap) &gt; k:
+        heapq.heappop(heap)   # drop smallest
+return heap[0]</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const nums = [3, 2, 1, 5, 6, 4], k = 2, EXPECTED = 5;
+  const steps = [], heap = [];
+  let out = [];
+  const snap = (i, msg, tone, hl, extra = {}) => steps.push(Object.assign({i, msg, tone, hl, heap: heap.slice(), out: out.slice()}, extra));
+  const up = (i) => { let p = heap.length - 1;
+    while (p > 0) { const q = (p - 1) >> 1; if (heap[q] <= heap[p]) break;
+      [heap[p], heap[q]] = [heap[q], heap[p]];
+      snap(i, `${heap[q]} is smaller than ${heap[p]} above it, so it bubbles up toward the door.`, "blue", q); p = q; } };
+  const down = (i) => { let s = 0;
+    for (;;) { const l = 2 * s + 1, r = l + 1; let m = s;
+      if (l < heap.length && heap[l] < heap[m]) m = l;
+      if (r < heap.length && heap[r] < heap[m]) m = r;
+      if (m === s) break;
+      [heap[s], heap[m]] = [heap[m], heap[s]];
+      snap(i, `${heap[m]} is bigger than ${heap[s]} below it, so it sinks down.`, "blue", m); s = m; } };
+
+  snap(-1, `Numbers arrive one by one: ${nums.join(", ")}. The VIP room is empty.`, "", null);
+  nums.forEach((x, i) => {
+    heap.push(x);
+    snap(i, `${x} arrives and enters the room.`, "blue", heap.length - 1);
+    up(i);
+    if (heap.length > k) {
+      snap(i, `The room has ${heap.length} people, more than k = ${k}. The smallest, ${heap[0]}, is at the door: throw them out.`, "red", 0);
+      out.push(heap[0]);
+      const last = heap.pop();
+      if (heap.length) { heap[0] = last; snap(i, `${last} moves to the door spot.`, "blue", 0); down(i); }
+    }
+  });
+  const ans = heap[0];
+  snap(nums.length, `Everyone has arrived. The room holds the ${k} largest (${[...heap].sort((a, b) => b - a).join(", ")}), and the smallest of them is at the door: ${ans}.`, "green", 0, {result: `Answer: ${SV.tok(ans, "green")}`});
+
+  function draw(s) {
+    let o = "";
+    nums.forEach((v, j) => {
+      const x = 75 + 100 * j;
+      let fill = "var(--bg)", stroke = "var(--ink)", text = "var(--ink)", dash = "";
+      if (j > s.i) { stroke = "var(--line)"; text = "var(--muted)"; }
+      if (s.out.includes(v)) { stroke = "var(--grey)"; text = "var(--grey)"; dash = ' stroke-dasharray="5 4"'; }
+      if (j === s.i && s.tone === "blue") { fill = "var(--blue)"; stroke = fill; text = "var(--onc)"; }
+      o += `<rect x="${x - 32}" y="16" width="64" height="48" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2"${dash}/>` +
+           `<text x="${x}" y="47" text-anchor="middle" font-size="20" font-weight="700" fill="${text}">${v}</text>` +
+           `<text x="${x}" y="84" text-anchor="middle" font-size="13" fill="var(--muted)">${s.out.includes(v) ? "out" : j > s.i ? "waiting" : j === s.i ? "now" : ""}</text>`;
+    });
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 96">${o}</svg>`;
+    const C = SV.C(s.tone);
+    const tree = s.heap.length ? SV.tree({count: s.heap.length, depth: 2, W: 360, gap: 80, node: p => p === s.hl && s.tone
+      ? {label: s.heap[p], fill: C, stroke: C, text: "var(--onc)", sub: p === 0 ? "door (smallest)" : ""}
+      : {label: s.heap[p], sub: p === 0 ? "door (smallest)" : ""}}) : `<p class="lbl">(empty room)</p>`;
+    document.getElementById("state").innerHTML = tree +
+      `<p class="lbl">thrown out</p><div>${s.out.length ? s.out.map(v => SV.tok(v, "grey")).join("") : '<span class="lbl">nobody yet</span>'}</div>`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: ans});
+})();
+</script>
+</body>
+</html>

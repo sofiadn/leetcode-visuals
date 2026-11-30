@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack: Daily Temperatures</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .stackcol{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;min-height:60px;border-left:3px solid var(--line);border-bottom:3px solid var(--line);padding:6px 8px;width:max-content;min-width:160px}
+  .stackcol .tok{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Stack · <a href="https://leetcode.com/problems/daily-temperatures/">LC 739 Daily Temperatures</a></p>
+  <h1>How long until a warmer day?</h1>
+  <p class="intro">Each day joins a waiting pile. When a warmer day arrives, every colder day on top of the pile finally gets its answer and leaves. The pile always runs warm at the bottom to cold at the top: a <b>monotonic stack</b>.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>The waiting pile (stack, top is up)</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>today / pushed</span>
+        <span><i class="sw" style="background:var(--red)"></i>popped: found a warmer day</span>
+        <span><i class="sw" style="background:var(--green)"></i>answered</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>Keep the days that are still waiting on a stack. A new day pops every colder day off the top, and each popped day's wait is just <code>today − that day</code>. Each day is pushed and popped once: O(n).</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>"Next greater / smaller" or matching pairs. Evaluate RPN (150) and Basic Calculator II (227) stack operands, Decode String (394) stacks partial strings, Longest Valid Parentheses (32) stacks indexes.</p></div>
+    <div class="card"><h3>Python</h3><pre>ans = [0] * len(t)
+stack = []          # indexes
+for i, temp in enumerate(t):
+    while stack and t[stack[-1]] &lt; temp:
+        j = stack.pop()
+        ans[j] = i - j
+    stack.append(i)
+return ans</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const t = [73, 74, 75, 71, 69, 72, 76, 73], EXPECTED = [1, 1, 4, 2, 1, 1, 0, 0];
+  const n = t.length, steps = [], stack = [], ans = Array(n).fill(null);
+  const snap = (i, msg, tone, hlDay, extra = {}) => steps.push(Object.assign({i, msg, tone, hlDay,
+    stack: stack.slice(), ans: ans.slice()}, extra));
+
+  snap(-1, "Eight days of temperatures. The waiting pile is empty. Press Next (or →) to start with day 0.", "", null);
+  for (let i = 0; i < n; i++) {
+    snap(i, `Day ${i} is ${t[i]}°. Is it warmer than the day on top of the pile?`, "blue", i);
+    while (stack.length && t[stack[stack.length - 1]] < t[i]) {
+      const j = stack[stack.length - 1];
+      ans[j] = i - j;
+      snap(i, `Yes: day ${j} (${t[j]}°) is colder than ${t[i]}°. Day ${j} waited ${i} − ${j} = ${i - j} day${i - j > 1 ? "s" : ""}. Pop it.`, "red", j, {popping: j});
+      stack.pop();
+    }
+    stack.push(i);
+    snap(i, stack.length > 1 ? `Day ${i} is not warmer than day ${stack[stack.length - 2]} (${t[stack[stack.length - 2]]}°) underneath, so it waits too. Push day ${i}.`
+                             : `Nothing left on the pile to compare. Push day ${i}; it's waiting for a warmer day.`, "blue", i, {pushed: true});
+  }
+  stack.forEach(j => ans[j] = 0);
+  const res = ans.slice();
+  snap(n, `No more days. Days ${stack.join(", ")} are still on the pile: no warmer day ever came, so their answer is 0. Final: [${res.join(", ")}].`, "green", null, {done: true});
+
+  function draw(s) {
+    const x = j => 50 + 80 * j, ground = 222, U = 11, base = 60;
+    let out = "";
+    t.forEach((v, j) => {
+      const hgt = (v - base) * U;
+      let fill = j > s.i && !s.done ? "var(--line)" : "var(--ink)";
+      if (s.ans[j] != null && !s.stack.includes(j)) fill = "var(--green)";
+      if (j === s.hlDay) fill = s.tone === "red" ? "var(--red)" : "var(--blue)";
+      out += `<rect x="${x(j) - 22}" y="${ground - hgt}" width="44" height="${hgt}" rx="8" fill="${fill}"/>` +
+             `<text x="${x(j)}" y="${ground - hgt - 8}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">${v}°</text>` +
+             `<text x="${x(j)}" y="${ground + 20}" text-anchor="middle" font-size="14" fill="var(--muted)">day ${j}</text>`;
+    });
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 250">${out}</svg>`;
+    const items = s.stack.map(j => SV.tok(`day ${j} · ${t[j]}°`, j === s.popping ? "red" : (s.pushed && j === s.hlDay ? "blue" : ""))).join("");
+    document.getElementById("state").innerHTML =
+      `<p class="lbl">top ↑</p><div class="stackcol">${items || '<span class="lbl">(empty)</span>'}</div>` +
+      `<p class="lbl">answer: days to wait</p>${SV.chips(s.ans, n)}`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: res});
+})();
+</script>
+</body>
+</html>

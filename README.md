@@ -1,0 +1,3 @@
+# LeetCode patterns, visualised
+
+Step-by-step animations, one per theme from my Round 2 (Medium) and Round 3 (Hard) practice lists: Arrays & Hashing, Two Pointers, Sliding Window, Stack, Binary Search, Linked List, Trees, Graphs, Heap, Prefix Sum, Intervals & Greedy, Backtracking and DP. Each visual walks through one representative problem with Back/Play/Next controls (or the arrow keys), a plain-English explanation of every step, and the Python solution. `index.html` groups everything by theme, then by round, with links to each LeetCode problem. Plain HTML/CSS/JS, no build step. Each page checks its own final answer in code.

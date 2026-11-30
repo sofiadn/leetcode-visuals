@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphs: Number of Islands</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Graphs · <a href="https://leetcode.com/problems/number-of-islands/">LC 200 Number of Islands</a></p>
+  <h1>How many islands are on the map?</h1>
+  <p class="intro">Scan the map cell by cell. The first time you step on unexplored land, you've found a new island. Then <b>flood</b> it, spreading up, down, left and right, and mark every connected land cell so it's never counted again.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>Flood-fill to-do list (stack)</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--bluefill)"></i>water</span>
+        <span><i class="sw" style="background:var(--ink)"></i>unexplored land</span>
+        <span><i class="sw" style="background:var(--blue)"></i>flooding now</span>
+        <span><i class="sw" style="background:var(--green)"></i>explored (island number)</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>The grid is a graph: each land cell connects to its land neighbours. Count how many times you <b>start</b> a DFS/BFS. Marking cells as visited means each cell is handled once: O(rows × cols).</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>Rotting Oranges (994) and Shortest Path in Binary Matrix (1091) use BFS from sources. Course Schedule I &amp; II (207, 210) use the same visited idea on a prerequisite graph (topological sort).</p></div>
+    <div class="card"><h3>Python</h3><pre>def flood(r, c):
+    if not (0 &lt;= r &lt; R and 0 &lt;= c &lt; C) or grid[r][c] != "1":
+        return
+    grid[r][c] = "#"              # visited
+    for dr, dc in (1,0),(-1,0),(0,1),(0,-1):
+        flood(r + dr, c + dc)
+
+count = 0
+for r in range(R):
+    for c in range(C):
+        if grid[r][c] == "1":
+            count += 1
+            flood(r, c)</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const G = ["11000", "11001", "00101", "00011"].map(r => [...r].map(Number));
+  const R = G.length, Cc = G[0].length, EXPECTED = 3;
+  const isl = G.map(r => r.map(() => 0));   // island number once explored
+  const steps = [];
+  let count = 0, todo = [];
+  const snap = (msg, tone, cur, extra = {}) => steps.push(Object.assign({msg, tone, cur, isl: isl.map(r => r.slice()),
+    todo: todo.slice(), count, result: `Islands found: <b>${count}</b>`}, extra));
+
+  snap("A 4 × 5 map: dark cells are land. Scan row by row, left to right.", "", null);
+  for (let r = 0; r < R; r++) for (let c = 0; c < Cc; c++) {
+    if (G[r][c] !== 1 || isl[r][c]) continue;
+    count++;
+    todo = [[r, c]];
+    snap(`Scanning reached (${r},${c}): unexplored land! That's island #${count}. Flood it.`, "green", [r, c]);
+    while (todo.length) {
+      const [a, b] = todo.pop();
+      if (isl[a][b]) continue;
+      isl[a][b] = count;
+      const nb = [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]
+        .filter(([x, y]) => x >= 0 && x < R && y >= 0 && y < Cc && G[x][y] === 1 && !isl[x][y] && !todo.some(([p, q]) => p === x && q === y));
+      todo.push(...nb);
+      snap(`Mark (${a},${b}) as island #${count}.` + (nb.length ? ` Land next door: ${nb.map(([x, y]) => `(${x},${y})`).join(", ")}. Add to the to-do list.` : " No unexplored land next door."), "blue", [a, b]);
+    }
+    snap(`Island #${count} is fully flooded. Keep scanning.`, "green", null);
+  }
+  snap(`Scan finished. Each island was counted once, when we first stepped on it: ${count} islands.`, "green", null, {result: `Answer: ${SV.tok(count, "green")}`});
+
+  function draw(s) {
+    const cs = 64, x0 = (660 - Cc * cs) / 2, y0 = 12;
+    let out = "";
+    for (let r = 0; r < R; r++) for (let c = 0; c < Cc; c++) {
+      const x = x0 + c * cs, y = y0 + r * cs;
+      let fill = G[r][c] ? "var(--ink)" : "var(--bluefill)", text = "", tc = "var(--onc)";
+      if (s.isl[r][c]) { fill = "var(--green)"; text = "#" + s.isl[r][c]; }
+      if (s.cur && s.cur[0] === r && s.cur[1] === c) { fill = "var(--blue)"; text = s.isl[r][c] ? "#" + s.isl[r][c] : "!"; }
+      if (s.todo.some(([a, b]) => a === r && b === c)) { text = "to do"; tc = "var(--bg)"; }
+      out += `<rect x="${x + 2}" y="${y + 2}" width="${cs - 4}" height="${cs - 4}" rx="8" fill="${fill}"/>`;
+      if (text) out += `<text x="${x + cs / 2}" y="${y + cs / 2 + 6}" text-anchor="middle" font-size="${text === "to do" ? 13 : 17}" font-weight="700" fill="${tc}">${text}</text>`;
+    }
+    for (let c = 0; c < Cc; c++) out += `<text x="${x0 + c * cs + cs / 2}" y="${y0 + R * cs + 18}" text-anchor="middle" font-size="13" fill="var(--muted)">col ${c}</text>`;
+    for (let r = 0; r < R; r++) out += `<text x="${x0 - 10}" y="${y0 + r * cs + cs / 2 + 5}" text-anchor="end" font-size="13" fill="var(--muted)">row ${r}</text>`;
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 ${y0 + R * cs + 28}">${out}</svg>`;
+    document.getElementById("state").innerHTML =
+      `<p class="lbl">cells waiting to be flooded</p><div>${s.todo.length ? s.todo.map(([a, b]) => SV.tok(`(${a},${b})`)).join("") : '<span class="lbl">(empty)</span>'}</div>` +
+      `<p class="lbl">islands counted</p>${SV.chips(Array.from({length: s.count}, (_, i) => "#" + (i + 1)), Math.max(s.count, 1)).replace("?", "–")}`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: count});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Pointers: Container With Most Water</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Two Pointers · <a href="https://leetcode.com/problems/container-with-most-water/">LC 11 Container With Most Water</a></p>
+  <h1>Which two walls hold the most water?</h1>
+  <p class="intro">Nine walls stand in a row. Pick two, and the water between them fills up to the shorter wall. Start with the widest pair, then keep moving the shorter wall inward: it's the one limiting the water, so it's the only move that could help.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>Every pair we actually checked</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--bluefill);border:1px solid var(--blue)"></i>water between L and R</span>
+        <span><i class="sw" style="background:var(--red)"></i>shorter wall, moves in</span>
+        <span><i class="sw" style="background:var(--green)"></i>new best</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>Area = shorter wall × width. Moving the <b>taller</b> wall inward makes it narrower and can't raise the water level, so it can never win. Only moving the shorter wall might find more. That's n−1 checks instead of n²/2.</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>Pairs in a sorted or "squeeze from both ends" setup. 3Sum (15) fixes one number, then squeezes two pointers. Sort Colors (75) and Trapping Rain Water (42) also walk pointers toward each other.</p></div>
+    <div class="card"><h3>Python</h3><pre>l, r, best = 0, len(h) - 1, 0
+while l &lt; r:
+    best = max(best, min(h[l], h[r]) * (r - l))
+    if h[l] &lt; h[r]:
+        l += 1
+    else:
+        r -= 1
+return best</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const h = [1, 8, 6, 2, 5, 4, 8, 3, 7], EXPECTED = 49;
+  const steps = [], tried = [];
+  let l = 0, r = h.length - 1, best = 0, bestPair = null;
+  const snap = (msg, tone, extra = {}) => steps.push(Object.assign({l, r, best, bestPair, tried: tried.slice(), msg, tone,
+    water: false, mover: null, result: `Best so far: <b>${best}</b>`}, extra));
+
+  snap("Start with the widest possible container: L on the first wall, R on the last.", "", {});
+  while (l < r) {
+    const area = Math.min(h[l], h[r]) * (r - l);
+    const isBest = area > best;
+    if (isBest) { best = area; bestPair = [l, r]; }
+    tried.push({l, r, area, isBest});
+    snap(`L=#${l} (height ${h[l]}), R=#${r} (height ${h[r]}). Water rises to the shorter wall, ${Math.min(h[l], h[r])}, across width ${r - l}: area ${area}.` +
+         (isBest ? ` That's a new best!` : ` Best is still ${best}.`), isBest ? "green" : "blue", {water: true});
+    if (l + 1 === r) break;
+    const moveLeft = h[l] < h[r];
+    snap(moveLeft ? `#${l} (${h[l]}) is shorter than #${r} (${h[r]}), so the left wall is the limit. Move L one step right.`
+                  : `#${r} (${h[r]}) is ${h[r] === h[l] ? "as short as" : "shorter than"} #${l} (${h[l]}), so the right wall is the limit. Move R one step left.`,
+         "red", {mover: moveLeft ? l : r, water: true});
+    if (moveLeft) l++; else r--;
+  }
+  snap(`L and R have met. The biggest container was walls #${bestPair[0]} and #${bestPair[1]}: ${best}.`, "green",
+       {water: false, done: true, result: `Answer: ${SV.tok(best, "green")}`});
+
+  function draw(s) {
+    const x = j => 40 + 70 * j, ground = 262, U = 26;
+    let out = "";
+    const [wl, wr] = s.done ? s.bestPair : [s.l, s.r];
+    if (s.water || s.done) {
+      const top = ground - Math.min(h[wl], h[wr]) * U;
+      out += `<rect x="${x(wl)}" y="${top}" width="${x(wr) - x(wl)}" height="${ground - top}" fill="${s.done ? "var(--greenfill)" : "var(--bluefill)"}"/>`;
+    }
+    h.forEach((v, j) => {
+      let fill = "var(--ink)";
+      if (j < s.l || j > s.r) fill = "var(--grey)";
+      if (j === s.mover) fill = "var(--red)";
+      if (s.done && (j === wl || j === wr)) fill = "var(--green)";
+      out += `<rect x="${x(j) - 9}" y="${ground - v * U}" width="18" height="${v * U}" rx="4" fill="${fill}"/>` +
+             `<text x="${x(j)}" y="${ground - v * U - 8}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">${v}</text>` +
+             `<text x="${x(j)}" y="${ground + 20}" text-anchor="middle" font-size="14" fill="var(--muted)">#${j}</text>`;
+    });
+    out += `<line x1="20" y1="${ground}" x2="640" y2="${ground}" stroke="var(--line)" stroke-width="2"/>`;
+    if (!s.done) {
+      out += `<text x="${x(s.l)}" y="${ground + 44}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--blue)">L</text>` +
+             `<text x="${x(s.r)}" y="${ground + 44}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--blue)">R</text>`;
+    }
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 316">${out}</svg>`;
+    document.getElementById("state").innerHTML = s.tried.length
+      ? `<table class="kv"><tr><th>L</th><th>R</th><th>shorter × width</th><th>area</th></tr>${s.tried.map((t, n) =>
+          `<tr class="${n === s.tried.length - 1 && !s.done ? "blue" : ""}${t.l === s.bestPair?.[0] && t.r === s.bestPair?.[1] && s.done ? "green" : ""}"><td>#${t.l}</td><td>#${t.r}</td><td>${Math.min(h[t.l], h[t.r])} × ${t.r - t.l}</td><td><b>${t.area}</b>${t.isBest ? " ★" : ""}</td></tr>`).join("")}</table>`
+      : `<p class="lbl">(nothing checked yet)</p>`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: best});
+})();
+</script>
+</body>
+</html>

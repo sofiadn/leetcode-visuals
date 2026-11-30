@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prefix Sum: Subarray Sum Equals K</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Prefix Sum · <a href="https://leetcode.com/problems/subarray-sum-equals-k/">LC 560 Subarray Sum Equals K</a></p>
+  <h1>How many stretches add up to 3?</h1>
+  <p class="intro">Walk along the array keeping a <b>running total</b>, like an odometer. A stretch from j+1 to i adds up to k exactly when <code>total(i) − total(j) = k</code>. So at each step, ask a hash map: how many earlier totals equal <code>total − k</code>?</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>Hash map: running total → times seen</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>current element / lookup</span>
+        <span><i class="sw" style="background:var(--green)"></i>a stretch that sums to k</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>Sum of a stretch = difference of two running totals. Store how often each total has appeared (start with <code>{0: 1}</code> for "nothing taken yet"), so each lookup is O(1). Works with negative numbers, where a sliding window wouldn't.</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>"Count subarrays with sum / balance X." Contiguous Array (525) turns 0s into −1 and looks for total 0. Subarray Sums Divisible by K (974) stores <code>total % k</code> instead of the total.</p></div>
+    <div class="card"><h3>Python</h3><pre>seen = {0: 1}
+total = count = 0
+for x in nums:
+    total += x
+    count += seen.get(total - k, 0)
+    seen[total] = seen.get(total, 0) + 1
+return count</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const nums = [1, 2, 3, -2, 2], K = 3, EXPECTED = 4;
+  const steps = [], seen = new Map([[0, 1]]), pref = [0], found = [];
+  let total = 0, count = 0;
+  const snap = (i, msg, tone, extra = {}) => steps.push(Object.assign({i, msg, tone, seen: [...seen], total, count, found: found.slice(),
+    spans: [], need: null, result: `Stretches found: <b>${count}</b>`}, extra));
+
+  snap(-1, `Running total starts at 0. Put {0: 1} in the map: "before taking anything, the total was 0 once."`, "");
+  nums.forEach((x, i) => {
+    total += x; pref.push(total);
+    const need = total - K;
+    snap(i, `Add ${x}: running total is ${total}. A stretch ending here sums to ${K} if an earlier total was ${total} − ${K} = ${need}.`, "blue", {need});
+    const starts = []; pref.slice(0, -1).forEach((p, j) => { if (p === need) starts.push(j); });
+    if (starts.length) {
+      count += starts.length;
+      const spans = starts.map(j => [j, i]);
+      found.push(...spans);
+      snap(i, `${need} was seen ${starts.length}×. ` + spans.map(([a, b]) => `[${nums.slice(a, b + 1).join(", ")}]`).join(" and ") + ` sum${starts.length > 1 ? "" : "s"} to ${K}. Count is now ${count}.`, "green", {need, spans});
+    } else {
+      snap(i, `${need} is not in the map, so no stretch ending here works.`, "blue", {need, miss: true});
+    }
+    seen.set(total, (seen.get(total) || 0) + 1);
+    snap(i, `Record total ${total} in the map (now seen ${seen.get(total)}×).`, "blue", {justAdded: total});
+  });
+  snap(nums.length, `Done: ${count} stretches sum to ${K}: ` + found.map(([a, b]) => `[${nums.slice(a, b + 1).join(", ")}]`).join(", ") + ".", "green",
+       {result: `Answer: ${SV.tok(count, "green")}`, all: true});
+
+  function draw(s) {
+    const cw = 100, x0 = 120;
+    let o = "";
+    const spans = s.all ? [] : s.spans;
+    spans.forEach(([a, b], n) => {
+      o += `<rect x="${x0 + a * cw - 44}" y="${14 + n * 6}" width="${(b - a) * cw + 88}" height="${60 - n * 12}" rx="12" fill="var(--greenfill)" stroke="var(--green)" stroke-width="2.5"/>`;
+    });
+    nums.forEach((v, j) => {
+      const x = x0 + j * cw;
+      let fill = "var(--bg)", stroke = "var(--ink)", text = "var(--ink)";
+      if (j > s.i) { stroke = "var(--line)"; text = "var(--muted)"; }
+      if (j === s.i && s.tone === "blue") { fill = "var(--blue)"; stroke = fill; text = "var(--onc)"; }
+      o += `<rect x="${x - 32}" y="20" width="64" height="48" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
+           `<text x="${x}" y="51" text-anchor="middle" font-size="20" font-weight="700" fill="${text}">${v}</text>` +
+           `<text x="${x}" y="90" text-anchor="middle" font-size="13" fill="var(--muted)">#${j}</text>`;
+    });
+    o += `<text x="4" y="122" font-size="12" fill="var(--muted)">running</text><text x="4" y="137" font-size="12" fill="var(--muted)">total</text>`;
+    for (let j = 0; j < nums.length; j++) {
+      if (j > s.i) break;
+      const x = x0 + j * cw, p = nums.slice(0, j + 1).reduce((a, b) => a + b, 0);
+      o += `<text x="${x}" y="128" text-anchor="middle" font-size="16" font-weight="700" fill="${j === s.i ? "var(--blue)" : "var(--ink)"}">${p}</text>`;
+    }
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 142">${o}</svg>`;
+    const rows = s.seen.map(([t, c]) => `<tr class="${s.need === t && !s.miss ? "green" : s.justAdded === t ? "blue" : ""}"><td>${t}</td><td>${c}</td></tr>`).join("");
+    document.getElementById("state").innerHTML =
+      `<table class="kv"><tr><th>total</th><th>seen</th></tr>${rows}</table>` +
+      (s.need != null ? `<p class="lbl">looking for: total − k = <b>${s.need}</b>${s.miss ? " (not found)" : ""}</p>` : "");
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: count});
+})();
+</script>
+</body>
+</html>

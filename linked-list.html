@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linked List: Remove Nth Node From End</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Linked List · <a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/">LC 19 Remove Nth Node From End of List</a></p>
+  <h1>Remove the 2nd node from the end, in one pass</h1>
+  <p class="intro">You can only walk a linked list forwards, and you don't know its length. Send a <b>fast</b> pointer ahead first, then walk <b>slow</b> and fast together. When fast falls off the end, slow is standing just before the node to delete.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>Pointers</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>fast</span>
+        <span><i class="sw" style="background:var(--green)"></i>slow</span>
+        <span><i class="sw" style="background:var(--red)"></i>node being removed</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>Keep a fixed <b>gap</b> of n+1 between two pointers. When the front one reaches the end (null), the back one is n+1 from the end: right before the target. A <b>dummy</b> node in front means removing the head needs no special case.</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>Fast/slow pointers find the middle (Reorder List, 143) and cycles (Linked List Cycle II, 142). A dummy head also simplifies Add Two Numbers (2) and Merge k Sorted Lists (23).</p></div>
+    <div class="card"><h3>Python</h3><pre>dummy = ListNode(0, head)
+slow = fast = dummy
+for _ in range(n + 1):
+    fast = fast.next
+while fast:
+    slow, fast = slow.next, fast.next
+slow.next = slow.next.next
+return dummy.next</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const vals = [1, 2, 3, 4, 5], N = 2, EXPECTED = [1, 2, 3, 5];
+  // positions: 0 = dummy, 1..5 = nodes, 6 = null
+  const steps = [], NULLP = vals.length + 1;
+  let slow = 0, fast = 0, removed = null, phase = "gap";
+  const snap = (msg, tone, extra = {}) => steps.push(Object.assign({slow, fast, removed, phase, msg, tone}, extra));
+
+  snap(`List 1→2→3→4→5, n = ${N}. Put a dummy node "D" in front, and start slow and fast on it.`, "");
+  for (let k = 1; k <= N + 1; k++) {
+    fast++;
+    snap(`Move fast ahead alone: step ${k} of ${N + 1} (n + 1). ${fast === NULLP ? "Fast is already off the end." : `Fast is on ${vals[fast - 1]}.`}`, "blue");
+  }
+  phase = "together";
+  snap(`Now the gap is ${N + 1}. From here slow and fast move together, one step at a time.`, "blue");
+  while (fast !== NULLP) {
+    slow++; fast++;
+    snap(`Both step forward. Slow is on ${vals[slow - 1]}, fast is on ${fast === NULLP ? "null (off the end)" : vals[fast - 1]}.`, "blue");
+  }
+  phase = "found";
+  snap(`Fast fell off the end, so slow (on ${slow ? vals[slow - 1] : "D"}) is right before the ${N}nd node from the end: ${vals[slow]}.`, "red", {target: slow + 1});
+  removed = slow + 1;
+  snap(`Point slow.next past it: ${slow ? vals[slow - 1] : "D"} → ${vals[slow + 1] ?? "null"}. Node ${vals[slow]} is unlinked.`, "red", {target: removed});
+  const res = vals.filter((_, i) => i + 1 !== removed);
+  phase = "done";
+  snap(`Done! Return dummy.next: ${res.join(" → ")}.`, "green", {done: true, result: `Answer: ${res.map(v => SV.tok(v, "green")).join("→")}`});
+
+  function draw(s) {
+    const x = p => 45 + 95 * p, y = 70, r = 25;
+    let out = "";
+    const labels = ["D", ...vals, "null"];
+    for (let p = 0; p <= NULLP; p++) {
+      const isRemoved = p === s.removed, py = isRemoved ? y + 0 : y;
+      // arrow to next
+      if (p < NULLP) {
+        let to = p + 1;
+        if (s.removed && p === s.removed - 1) to = p + 2;
+        if (!isRemoved) {
+          const x1 = x(p) + r, x2 = x(to) - r - 6;
+          if (to === p + 1) out += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#ah)"/>`;
+          else out += `<path d="M${x(p)} ${y - r} C ${x(p) + 40} ${y - 70}, ${x(to) - 40} ${y - 70}, ${x(to) - 4} ${y - r - 4}" fill="none" stroke="var(--red)" stroke-width="2.5" marker-end="url(#ahr)"/>`;
+        }
+      }
+      let fill = "var(--bg)", stroke = "var(--ink)", text = "var(--ink)", dash = "";
+      if (p === 0) { stroke = "var(--muted)"; text = "var(--muted)"; dash = ' stroke-dasharray="5 4"'; }
+      if (p === s.target) { fill = "var(--red)"; stroke = fill; text = "var(--onc)"; dash = ""; }
+      if (isRemoved) { fill = "var(--bg)"; stroke = "var(--grey)"; text = "var(--grey)"; dash = ' stroke-dasharray="5 4"'; }
+      if (p === NULLP) {
+        out += `<text x="${x(p)}" y="${y + 6}" text-anchor="middle" font-size="16" fill="var(--muted)">null</text>`;
+      } else {
+        out += `<circle cx="${x(p)}" cy="${py}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"${dash}/>` +
+               `<text x="${x(p)}" y="${py + 6}" text-anchor="middle" font-size="18" font-weight="700" fill="${text}">${labels[p]}</text>`;
+      }
+    }
+    if (!s.done) {
+      out += `<text x="${x(s.slow)}" y="${y + 52}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--green)">slow</text>` +
+             `<text x="${x(s.fast)}" y="${y + 74}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--blue)">fast</text>`;
+    }
+    const defs = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>` +
+                 `<marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs>`;
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 160">${defs}${out}</svg>`;
+    const name = p => p === 0 ? "D (dummy)" : p === NULLP ? "null" : `node ${labels[p]}`;
+    document.getElementById("state").innerHTML =
+      `<table class="kv"><tr><th>slow</th><td>${SV.tok(name(s.slow), "green")}</td></tr>` +
+      `<tr><th>fast</th><td>${SV.tok(name(s.fast), "blue")}</td></tr>` +
+      `<tr><th>gap</th><td>${s.fast - s.slow} ${s.phase === "gap" ? `(building up to ${N + 1})` : "(fixed)"}</td></tr></table>`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: res});
+})();
+</script>
+</body>
+</html>

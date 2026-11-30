@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intervals &amp; Greedy: Merge Intervals</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Intervals &amp; Greedy · <a href="https://leetcode.com/problems/merge-intervals/">LC 56 Merge Intervals</a></p>
+  <h1>Combine overlapping meetings into busy blocks</h1>
+  <p class="intro">Five meetings are on a calendar in random order. <b>Sort them by start time</b>, then sweep left to right. Each meeting either overlaps the current busy block (stretch the block) or starts after it ends (open a new block). One greedy pass, no going back.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>Merged busy blocks</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>meeting being placed</span>
+        <span><i class="sw" style="background:var(--green)"></i>busy block (merged)</span>
+        <span><i class="sw" style="background:var(--grey)"></i>already handled</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>After sorting by start, a meeting can only overlap the <b>last</b> block: everything earlier ended before that block started. So compare with <code>merged[-1]</code> only. Sorting costs O(n log n), and the sweep is O(n).</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>Sort, then decide locally. Non-overlapping Intervals (435) sorts by end and keeps the earliest finisher. Jump Game (55) greedily tracks the farthest reach. Candy (135) and Job Scheduling (1235) are greedy/DP cousins.</p></div>
+    <div class="card"><h3>Python</h3><pre>intervals.sort()
+merged = []
+for s, e in intervals:
+    if merged and s &lt;= merged[-1][1]:
+        merged[-1][1] = max(merged[-1][1], e)
+    else:
+        merged.append([s, e])
+return merged</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const input = [[8, 10], [1, 3], [15, 18], [2, 6], [9, 12]], EXPECTED = [[1, 6], [8, 12], [15, 18]];
+  const steps = [], merged = [];
+  let list = input.map(x => x.slice()), sorted = false;
+  const snap = (cur, msg, tone, extra = {}) => steps.push(Object.assign({cur, msg, tone, list: list.map(x => x.slice()), sorted,
+    merged: merged.map(x => x.slice())}, extra));
+
+  snap(-1, "Five meetings, in the order they were booked. Overlaps are hard to spot like this.", "");
+  list.sort((a, b) => a[0] - b[0]); sorted = true;
+  snap(-1, "Step 1: sort by start time. Now any overlap is with a neighbour above.", "blue");
+  list.forEach(([s, e], i) => {
+    if (merged.length && s <= merged[merged.length - 1][1]) {
+      const last = merged[merged.length - 1], oldEnd = last[1];
+      last[1] = Math.max(last[1], e);
+      snap(i, `[${s}, ${e}] starts at ${s}, before the current block ends (${oldEnd}). Overlap! ` +
+              (e > oldEnd ? `Stretch the block to end at ${e}: [${last[0]}, ${last[1]}].` : `It fits inside, so the block stays [${last[0]}, ${last[1]}].`), "blue", {hlBlock: merged.length - 1});
+    } else {
+      merged.push([s, e]);
+      snap(i, merged.length === 1 ? `[${s}, ${e}] is the first meeting: it opens the first busy block.`
+           : `[${s}, ${e}] starts at ${s}, after the current block ends (${merged[merged.length - 2][1]}). No overlap: open a new block.`, "green", {hlBlock: merged.length - 1});
+    }
+  });
+  snap(list.length, `Done! ${merged.length} busy blocks: ${merged.map(m => `[${m[0]}, ${m[1]}]`).join(", ")}.`, "green",
+       {result: `Answer: ${merged.map(m => SV.tok(`[${m[0]}, ${m[1]}]`, "green")).join(" ")}`});
+
+  function draw(s) {
+    const x0 = 60, U = 30, rowH = 34, top = 30, X = t => x0 + t * U;
+    let o = "";
+    for (let t = 0; t <= 19; t++) {
+      o += `<line x1="${X(t)}" y1="${top - 6}" x2="${X(t)}" y2="${top + 5 * rowH + 50}" stroke="var(--line)" stroke-width="1"/>`;
+      if (t % 2 === 0) o += `<text x="${X(t)}" y="${top - 12}" text-anchor="middle" font-size="12" fill="var(--muted)">${t}</text>`;
+    }
+    s.list.forEach(([a, b], i) => {
+      const y = top + i * rowH;
+      let fill = "var(--ink)", text = "var(--bg)";
+      if (s.sorted && s.cur >= 0 && i < s.cur) { fill = "var(--grey)"; }
+      if (i === s.cur) { fill = "var(--blue)"; text = "var(--onc)"; }
+      o += `<rect x="${X(a)}" y="${y}" width="${(b - a) * U}" height="24" rx="6" fill="${fill}"/>` +
+           `<text x="${X(a) + (b - a) * U / 2}" y="${y + 17}" text-anchor="middle" font-size="13" font-weight="700" fill="${text}">${a}–${b}</text>`;
+    });
+    const my = top + 5 * rowH + 18;
+    o += `<text x="4" y="${my + 17}" font-size="12" font-weight="600" fill="var(--green)">merged</text>`;
+    s.merged.forEach(([a, b], n) => {
+      o += `<rect x="${X(a)}" y="${my}" width="${(b - a) * U}" height="24" rx="6" fill="var(--green)" ${n === s.hlBlock ? 'stroke="var(--ink)" stroke-width="2"' : ""}/>` +
+           `<text x="${X(a) + (b - a) * U / 2}" y="${my + 17}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--onc)">${a}–${b}</text>`;
+    });
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 ${my + 34}">${o}</svg>`;
+    document.getElementById("state").innerHTML =
+      `<p class="lbl">${s.sorted ? "sorted input" : "input (unsorted)"}</p><div>${s.list.map(([a, b], i) => SV.tok(`[${a}, ${b}]`, i === s.cur ? "blue" : (s.cur > i ? "grey" : ""))).join("")}</div>` +
+      `<p class="lbl">merged</p><div>${s.merged.length ? s.merged.map(([a, b], n) => SV.tok(`[${a}, ${b}]`, "green")).join("") : '<span class="lbl">(none yet)</span>'}</div>`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: merged});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sliding Window Maximum: monotonic deque (line of candidates)</title>
+<style>
+  :root{--bg:#fff;--ink:#1d1d1f;--muted:#66666c;--line:#e2e2e6;--card:#f6f6f8;--red:#e5533d;--redfill:rgba(229,83,61,.08);--blue:#2f6fdb;--green:#2e9e5b;--grey:#a6a6ac;--onc:#fff}
+  @media (prefers-color-scheme:dark){:root{--bg:#141416;--ink:#f1f1f3;--muted:#a3a3ab;--line:#2d2d33;--card:#1d1d22;--red:#ff6b55;--redfill:rgba(255,107,85,.12);--blue:#6b9bf5;--green:#45c27a;--grey:#66666e;--onc:#111}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
+  a{color:var(--blue)}
+  .back{font-size:14px}
+  h1{font-size:28px;line-height:1.2;margin:10px 0 6px}
+  .intro{color:var(--muted);margin:0 0 14px;max-width:720px}
+  svg{display:block;width:100%;height:auto}
+  svg text{font-family:inherit}
+  .parade{border:1px solid var(--line);border-radius:14px;padding:6px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+  button{font:inherit;font-size:15px;padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  button:hover:not(:disabled){border-color:var(--ink)}
+  button:disabled{opacity:.4;cursor:default}
+  #play{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:84px}
+  .counter{color:var(--muted);font-size:14px;margin-left:4px}
+  .main{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:start}
+  .panel{border:1px solid var(--line);border-radius:14px;padding:14px}
+  .panel h2{font-size:15px;margin:0 0 8px;color:var(--muted);font-weight:600}
+  .msg{border-left:4px solid var(--grey);background:var(--card);border-radius:8px;padding:10px 12px;min-height:96px}
+  .msg.blue{border-color:var(--blue)}.msg.red{border-color:var(--red)}.msg.green{border-color:var(--green)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+  .chip{min-width:38px;text-align:center;padding:4px 8px;border-radius:8px;border:1px solid var(--line);font-weight:700;color:var(--muted)}
+  .chip.found{background:var(--green);border-color:var(--green);color:var(--onc)}
+  .key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+  .key span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+  .card{background:var(--card);border-radius:14px;padding:14px 16px}
+  .card h3{margin:0 0 6px;font-size:16px}
+  .card p{margin:0;font-size:15px}
+  pre{margin:0;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  @media (max-width:760px){.main,.cards{grid-template-columns:1fr}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <h1>Who's the tallest in the window?</h1>
+  <p class="intro">A parade of 8 marchers walks past a window that fits 3 people at a time. Each time the window moves, we want the height of the tallest person inside it. This version keeps a <b>line of candidates</b> (a monotonic deque): tallest at the front, shortest at the back. Anyone who can never be the tallest gets knocked out right away.</p>
+  <div class="parade"><svg id="parade" viewBox="0 0 660 256" role="img" aria-label="The parade and the window"></svg></div>
+
+  <div class="controls">
+    <button id="back">◀ Back</button>
+    <button id="play">▶ Play</button>
+    <button id="next">Next ▶</button>
+    <button id="restart">↺ Restart</button>
+    <span class="counter" id="counter"></span>
+  </div>
+
+  <div class="main">
+    <div class="panel">
+      <h2>The line of candidates (deque)</h2>
+      <svg id="line" viewBox="0 0 460 252" role="img" aria-label="Deque drawn as a line of marchers"></svg>
+    </div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="chips" id="chips"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>arriving / joining</span>
+        <span><i class="sw" style="background:var(--red)"></i>knocked out / expired</span>
+        <span><i class="sw" style="background:var(--green)"></i>answer</span>
+        <span><i class="sw" style="background:var(--grey)"></i>left the window</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><h3>Knock out from the back</h3><p>When a new marcher arrives, anyone at the back who is no taller is knocked out: they're shorter <i>and</i> will leave the window first, so they can never be the tallest. That keeps the line sorted tallest → shortest.</p></div>
+    <div class="card"><h3>Expire from the front</h3><p>The front is always the tallest candidate. If the front person has already walked out of the window, remove them. Each marcher joins once and leaves once, so the total is O(n).</p></div>
+    <div class="card"><h3>Python</h3><pre>while line and nums[line[-1]] &lt;= x:
+    line.pop()
+line.append(i)
+if line[0] &lt;= i - k:
+    line.popleft()
+res.append(nums[line[0]])</pre></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const nums = [9, 2, 3, 1, 7, 4, 6, 5], k = 3;
+  const EXPECTED = [9, 3, 7, 7, 7, 6];
+  const NS = nums.length, NW = NS - k + 1;
+
+  // ---------- precompute snapshots ----------
+  // hl: position in line, or "new" for the arriving marcher
+  const steps = [];
+  const line = [], res = [];
+  let arriving = null;
+  const snap = (i, msg, hl, tone, crossed = false) =>
+    steps.push({line: line.slice(), arriving, i, msg, hl, tone, crossed, res: res.slice(),
+                hlMarch: hl == null ? null : hl === "new" ? arriving : line[hl]});
+
+  snap(-1, "The parade is about to start. The line of candidates is empty. Press Next (or →) to let the first marcher in.", null, "neutral");
+  for (let i = 0; i < NS; i++) {
+    const x = nums[i];
+    arriving = i;
+    snap(i, `#${i} (height ${x}) arrives next to the back of the line.`, "new", "blue");
+    while (line.length && nums[line[line.length - 1]] <= x) {
+      const b = line[line.length - 1];
+      snap(i, `#${b} (height ${nums[b]}) is no taller than ${x}. They're shorter and will leave the window first, so they can never win. Knocked out!`, line.length - 1, "red", true);
+      line.pop();
+    }
+    line.push(i); arriving = null;
+    snap(i, `#${i} joins the back. The line is still tallest → shortest: ${line.map(j => nums[j]).join(", ")}.`, line.length - 1, "blue");
+    if (line[0] <= i - k) {
+      snap(i, `The front person, #${line[0]} (height ${nums[line[0]]}), has already walked out of the window. Remove them from the front.`, 0, "red");
+      line.shift();
+    }
+    if (i >= k - 1) {
+      res.push(nums[line[0]]);
+      snap(i, `Window #${i - k + 1}–#${i}: the front of the line is #${line[0]} (height ${nums[line[0]]}). Answer: ${nums[line[0]]}.`, 0, "green");
+    }
+  }
+  steps.push(Object.assign({}, steps[steps.length - 1], {
+    msg: `Done! The tallest in each window: [${res.join(", ")}].`, hl: null, hlMarch: null, tone: "green", crossed: false}));
+
+  if (JSON.stringify(res) !== JSON.stringify(EXPECTED))
+    throw new Error("Deque answer " + JSON.stringify(res) + " != expected " + JSON.stringify(EXPECTED));
+  window.__result = res.slice();
+
+  // ---------- drawing ----------
+  const C = t => ({blue: "var(--blue)", red: "var(--red)", green: "var(--green)"}[t]);
+  const $ = id => document.getElementById(id);
+
+  function marcher(cx, ground, v, fill, text, opacity) {
+    const H = 40 + v * 14, top = ground - H, r = 11, bt = top + 2 * r + 2;
+    return `<g opacity="${opacity}"><circle cx="${cx}" cy="${top + r}" r="${r}" fill="${fill}"/>` +
+      `<rect x="${cx - 23}" y="${bt}" width="46" height="${ground - bt}" rx="12" fill="${fill}"/>` +
+      `<text x="${cx}" y="${(bt + ground) / 2 + 6}" text-anchor="middle" font-size="18" font-weight="700" fill="${text}">${v}</text></g>`;
+  }
+
+  function drawParade(s) {
+    const slot = j => 50 + 80 * j, ground = 212;
+    let out = "";
+    if (s.i >= 0) {
+      const a = Math.max(0, s.i - k + 1), n = s.i - a + 1;
+      const x = slot(a) - 36, w = 80 * n - 8;
+      out += `<rect x="${x}" y="26" width="${w}" height="222" rx="14" fill="var(--redfill)" stroke="var(--red)" stroke-width="2.5"/>` +
+             `<text x="${x + 8}" y="19" font-size="18" font-weight="700" fill="var(--red)">window</text>`;
+    }
+    for (let j = 0; j < NS; j++) {
+      let fill = "var(--ink)", text = "var(--bg)", op = 1;
+      if (j > s.i) op = 0.22;
+      else if (j <= s.i - k) { fill = "var(--grey)"; }
+      if (j === s.hlMarch && s.tone !== "neutral") { fill = C(s.tone); text = "var(--onc)"; op = 1; }
+      out += marcher(slot(j), ground, nums[j], fill, text, op);
+      out += `<text x="${slot(j)}" y="236" text-anchor="middle" font-size="17" fill="var(--muted)" opacity="${j > s.i ? 0.5 : 1}">#${j}</text>`;
+    }
+    $("parade").innerHTML = out;
+  }
+
+  function drawLine(s) {
+    const ground = 200, sx = p => 70 + 90 * p;
+    let out = "";
+    if (!s.line.length && s.arriving == null)
+      out += `<text x="230" y="130" text-anchor="middle" font-size="16" fill="var(--muted)">(empty line)</text>`;
+    s.line.forEach((idx, p) => {
+      let fill = "var(--ink)", text = "var(--bg)";
+      if (p === s.hl && s.tone !== "neutral") { fill = C(s.tone); text = "var(--onc)"; }
+      out += marcher(sx(p), ground, nums[idx], fill, text, 1);
+      out += `<text x="${sx(p)}" y="220" text-anchor="middle" font-size="14" fill="var(--muted)">#${idx}</text>`;
+      if (p === s.hl && s.crossed) {
+        const top = ground - (40 + nums[idx] * 14);
+        out += `<line x1="${sx(p) - 30}" y1="${top}" x2="${sx(p) + 30}" y2="${ground}" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/>`;
+      }
+    });
+    if (s.line.length) {
+      out += `<text x="${sx(0)}" y="244" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">front</text>`;
+      if (s.line.length > 1)
+        out += `<text x="${sx(s.line.length - 1)}" y="244" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">back</text>`;
+      else
+        out += `<text x="${sx(0)}" y="244" dx="38" font-size="13" fill="var(--muted)">= back</text>`;
+    }
+    if (s.arriving != null) {
+      const x = sx(s.line.length) + 20, idx = s.arriving;
+      const fill = s.hl === "new" ? "var(--blue)" : "var(--ink)", text = s.hl === "new" ? "var(--onc)" : "var(--bg)";
+      out += marcher(x, ground, nums[idx], fill, text, s.hl === "new" ? 1 : 0.55);
+      out += `<text x="${x}" y="220" text-anchor="middle" font-size="14" fill="var(--muted)">#${idx}</text>` +
+             `<text x="${x}" y="244" text-anchor="middle" font-size="13" font-weight="600" fill="var(--blue)">new</text>`;
+    }
+    $("line").innerHTML = out;
+  }
+
+  let cur = 0, timer = null;
+  function render() {
+    const s = steps[cur];
+    drawParade(s); drawLine(s);
+    const m = $("msg"); m.textContent = s.msg; m.className = "msg " + s.tone;
+    let chips = "";
+    for (let w = 0; w < NW; w++) chips += `<span class="chip${w < s.res.length ? " found" : ""}">${w < s.res.length ? s.res[w] : "?"}</span>`;
+    $("chips").innerHTML = chips;
+    $("counter").textContent = `Step ${cur + 1} of ${steps.length}`;
+    $("back").disabled = cur === 0;
+    $("next").disabled = cur === steps.length - 1;
+  }
+  const go = n => { cur = Math.max(0, Math.min(steps.length - 1, n)); render(); if (cur === steps.length - 1) stop(); };
+  function stop() { clearInterval(timer); timer = null; $("play").textContent = "▶ Play"; }
+  function play() {
+    if (timer) return stop();
+    if (cur === steps.length - 1) go(0);
+    $("play").textContent = "❚❚ Pause";
+    timer = setInterval(() => go(cur + 1), 1300);
+  }
+  $("back").onclick = () => { stop(); go(cur - 1); };
+  $("next").onclick = () => { stop(); go(cur + 1); };
+  $("restart").onclick = () => { stop(); go(0); };
+  $("play").onclick = play;
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") { stop(); go(cur + 1); }
+    if (e.key === "ArrowLeft") { stop(); go(cur - 1); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>
