@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stack: Buildings With an Ocean View</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body style="--theme:#5f7a2a">
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
 <div class="wrap">
-  <a class="back" href="index.html">← all themes</a>
   <p class="eyebrow">Stack · <a href="https://leetcode.com/problems/buildings-with-an-ocean-view/">LC 1762 Buildings With an Ocean View</a> · Meta, new</p>
   <h1>Which buildings can see the ocean?</h1>
   <p class="intro">The ocean is on the right. A building sees it only if <b>every</b> building to its right is shorter. Walk from the ocean inland, remembering the tallest building passed so far. Any building taller than that has a clear view.</p>
@@ -89,5 +91,6 @@ return res[::-1]</pre></div>
   SV.run({steps, draw, expected: EXPECTED, actual: res});
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>

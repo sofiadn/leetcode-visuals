@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trees: Nested List Weight Sum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
   .nest{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:24px 12px 10px;position:relative;margin:2px;min-width:76px}
@@ -15,9 +17,9 @@
   #stage .tok{font-size:18px;padding:4px 12px}
 </style>
 </head>
-<body>
+<body style="--theme:#2e7d32">
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
 <div class="wrap">
-  <a class="back" href="index.html">← all themes</a>
   <p class="eyebrow">Trees · <a href="https://leetcode.com/problems/nested-list-weight-sum/">LC 339 Nested List Weight Sum</a> · Meta, new</p>
   <h1>Numbers inside boxes inside boxes</h1>
   <p class="intro">Each number counts as <b>value × depth</b>: depth 1 at the outer level, 2 one box in, and so on. A nested list is really a tree, so <b>DFS</b> it: walk each box, add numbers times the current depth, and recurse into inner boxes with depth + 1.</p>
@@ -100,5 +102,6 @@ return dfs(nestedList, 1)</pre></div>
   SV.run({steps, draw, expected: EXPECTED, actual: total});
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>

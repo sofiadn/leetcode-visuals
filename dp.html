@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DP: House Robber</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body style="--theme:#c0392b">
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
 <div class="wrap">
-  <a class="back" href="index.html">← all themes</a>
   <p class="eyebrow">DP · <a href="https://leetcode.com/problems/house-robber/">LC 198 House Robber</a></p>
   <h1>Most loot without robbing two neighbours</h1>
   <p class="intro">Walk down the street. At each house there are only two choices: <b>skip it</b> and keep the best total from the previous house, or <b>rob it</b> and add its money to the best total from two houses back. Write the better one in a table, and every later house reuses it.</p>
@@ -92,5 +94,6 @@ return prev1</pre></div>
   SV.run({steps, draw, expected: EXPECTED, actual: best[n - 1]});
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>

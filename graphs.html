@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Graphs: Number of Islands</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body style="--theme:#1f5f8b">
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
 <div class="wrap">
-  <a class="back" href="index.html">← all themes</a>
   <p class="eyebrow">Graphs · <a href="https://leetcode.com/problems/number-of-islands/">LC 200 Number of Islands</a></p>
   <h1>How many islands are on the map?</h1>
   <p class="intro">Scan the map cell by cell. The first time you step on unexplored land, you've found a new island. Then <b>flood</b> it, spreading up, down, left and right, and mark every connected land cell so it's never counted again.</p>
@@ -98,5 +100,6 @@ for r in range(R):
   SV.run({steps, draw, expected: EXPECTED, actual: count});
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>

@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prefix Sum: Subarray Sum Equals K</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body style="--theme:#0f766e">
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
 <div class="wrap">
-  <a class="back" href="index.html">← all themes</a>
   <p class="eyebrow">Prefix Sum · <a href="https://leetcode.com/problems/subarray-sum-equals-k/">LC 560 Subarray Sum Equals K</a></p>
   <h1>How many stretches add up to 3?</h1>
   <p class="intro">Walk along the array keeping a <b>running total</b>, like an odometer. A stretch from j+1 to i adds up to k exactly when <code>total(i) − total(j) = k</code>. So at each step, ask a hash map: how many earlier totals equal <code>total − k</code>?</p>
@@ -98,5 +100,6 @@ return count</pre></div>
   SV.run({steps, draw, expected: EXPECTED, actual: count});
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>

@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backtracking: Subsets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body style="--theme:#6a3fa0">
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
 <div class="wrap">
-  <a class="back" href="index.html">← all themes</a>
   <p class="eyebrow">Backtracking · <a href="https://leetcode.com/problems/subsets/">LC 78 Subsets</a></p>
   <h1>Every way to pack a bag from {1, 2, 3}</h1>
   <p class="intro">Walk past the items one at a time and make a yes/no choice for each: <b>take it</b> or <b>skip it</b>. Go deep down one path until every item is decided, write down the bag, then <b>back up</b> (undo the last choice) and try the other branch.</p>
@@ -95,5 +97,6 @@ return res</pre></div>
   SV.run({steps, draw, expected: EXPECTED, actual: res});
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>

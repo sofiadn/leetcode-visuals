@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Binary Search: Koko Eating Bananas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body style="--theme:#b8691f">
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
 <div class="wrap">
-  <a class="back" href="index.html">← all themes</a>
   <p class="eyebrow">Binary Search · <a href="https://leetcode.com/problems/koko-eating-bananas/">LC 875 Koko Eating Bananas</a></p>
   <h1>What's the slowest speed that still finishes in time?</h1>
   <p class="intro">Koko has piles of 3, 6, 7 and 11 bananas and 8 hours. Each hour she eats up to <i>speed</i> bananas from one pile. Rather than try every speed, we <b>binary search the answer</b>: test the middle speed, and throw away the half that can't contain the slowest speed that works.</p>
@@ -100,5 +102,6 @@ return lo</pre></div>
   SV.run({steps, draw, expected: EXPECTED, actual: lo});
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>

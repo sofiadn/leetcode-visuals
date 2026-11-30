@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arrays &amp; Hashing: Group Anagrams</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
   .buckets{display:flex;flex-wrap:wrap;gap:10px}
@@ -13,9 +15,9 @@
   .bucket .k b{color:var(--ink);font-family:ui-monospace,Menlo,monospace}
 </style>
 </head>
-<body>
+<body style="--theme:#2e6f95">
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
 <div class="wrap">
-  <a class="back" href="index.html">← all themes</a>
   <p class="eyebrow">Arrays &amp; Hashing · <a href="https://leetcode.com/problems/group-anagrams/">LC 49 Group Anagrams</a></p>
   <h1>Which words share the same letters?</h1>
   <p class="intro">Six words come down a sorting line. Each one gets a label made from its letters in alphabetical order. Anagrams always get the same label, so a hash map from label to bucket groups them in one pass.</p>
@@ -91,5 +93,6 @@ return list(groups.values())</pre></div>
   SV.run({steps, draw, expected: EXPECTED, actual: res});
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>

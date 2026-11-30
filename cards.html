@@ -4,75 +4,95 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flashcards: patterns and problems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 <style>
-  :root{--bg:#fff;--ink:#1d1d1f;--muted:#66666c;--line:#e2e2e6;--card:#f6f6f8;--face:#fff;--code:#f3f4f6;--easy:#2e8b57;--medium:#c27c0e;--hard:#b5392f;--blue:#2f6fdb;--shadow:0 10px 30px rgba(0,0,0,.12)}
-  @media (prefers-color-scheme:dark){:root{--bg:#141416;--ink:#f1f1f3;--muted:#a3a3ab;--line:#2d2d33;--card:#1d1d22;--face:#1e1e23;--code:#26262c;--easy:#3fae6e;--medium:#d9952a;--hard:#d9584c;--blue:#6b9bf5;--shadow:0 10px 30px rgba(0,0,0,.5)}}
-  *{box-sizing:border-box}
+  :root{--easy:#169a5a;--medium:#d08a12;--hard:#d64535}
   html,body{overscroll-behavior-x:none}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  .wrap{max-width:640px;margin:0 auto;padding:20px 16px 40px}
-  a{color:var(--blue)}
-  .back{font-size:14px}
-  h1{font-size:26px;margin:8px 0 12px}
-  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-  .seg button{border:0;border-radius:0;background:transparent}
-  .seg button.on{background:var(--ink);color:var(--bg)}
-  button,select{font:inherit;font-size:14px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-  button:hover{border-color:var(--ink)}
-  .count{margin-left:auto;font-size:14px;color:var(--muted)}
-  .hint{font-size:13px;color:var(--muted);margin:0 0 14px}
+  .wrap{max-width:780px}
+  .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .head h1{margin:0}
+  .head p{margin:4px 0 0;color:var(--muted)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--sunken);border:1px solid var(--line)}
+  .seg button{border:0;background:transparent;padding:7px 14px;border-radius:9px;color:var(--muted)}
+  .seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+  .seg button small{font-weight:600;color:var(--muted);margin-left:4px}
+  select{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+  #shuffle.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .meter{display:flex;align-items:center;gap:12px;margin:4px 0 18px}
+  .meter .progress{flex:1;margin:0;height:6px}
+  .meter span{font-size:14px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
 
-  .stage{position:relative;height:min(520px,72vh);perspective:1400px;margin:0 auto}
-  .ghost{position:absolute;inset:0;border-radius:18px;background:var(--card);border:1px solid var(--line);transform:translateY(10px) scale(.96);opacity:.7}
-  .card{position:absolute;inset:0;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
-  .card *{touch-action:pan-y}
-  .card.anim{transition:transform .25s ease, opacity .25s ease}
-  .flipper{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
-  .card.flipped .flipper{transform:rotateY(180deg)}
-  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;background:var(--face);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+  .stage{position:relative;height:min(600px,74vh);perspective:1600px;padding:0;background:none;border:0;box-shadow:none}
+  .ghost{position:absolute;inset:0;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+  .ghost.g1{transform:translateY(12px) scale(.965);opacity:.75}
+  .ghost.g2{transform:translateY(22px) scale(.93);opacity:.45}
+  .fc{position:absolute;inset:0;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+  .fc *{touch-action:pan-y}
+  .fc.anim{transition:transform .28s ease, opacity .28s ease}
+  .flipper{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.25,1)}
+  .fc.flipped .flipper{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:0 2px 4px rgba(20,20,40,.05),0 18px 40px rgba(20,20,40,.12);overflow:hidden;display:flex;flex-direction:column}
   .face.backside{transform:rotateY(180deg)}
-  .strip{padding:9px 18px;font-size:12px;font-weight:700;letter-spacing:.06em;color:#fff;text-transform:uppercase;flex:none}
-  .body{padding:16px 20px 18px;overflow-y:auto;flex:1}
-  .num{font-size:15px;font-weight:700;color:var(--muted)}
-  .title{font-size:24px;font-weight:700;line-height:1.25;margin:2px 0 12px}
-  .label{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin:12px 0 2px}
-  .use{font-size:17px;margin:0}
-  .probs{font-size:14.5px;line-height:1.6;margin:0}
-  .prompt{font-style:italic;color:var(--muted);margin-top:18px}
-  .tap{position:absolute;right:14px;bottom:10px;font-size:12px;color:var(--muted)}
-  .backtitle{font-size:18px;font-weight:700;margin:0 0 10px}
-  pre{margin:0;background:var(--code);border-radius:10px;padding:10px 12px;font:clamp(10.5px,2.9vw,13px)/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
-  .remember{font-size:14.5px;margin:12px 0 0}
-  .small{font-size:13px;color:var(--muted)}
-  .pattern{font-size:24px;font-weight:700;margin:6px 0 10px}
-  .idea{font-size:17px;margin:0}
-  .cx{display:inline-block;margin-top:14px;font-weight:700;font-size:15px;padding:3px 10px;border-radius:8px;background:var(--code)}
-  .visual{display:inline-block;margin-top:14px;margin-left:8px;font-size:14px;font-weight:600}
+  .strip{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--c);flex:none}
+  .strip em{font-style:normal;font-weight:600;letter-spacing:.02em;text-transform:none;opacity:.85}
+  .body{padding:22px 24px 26px;overflow-y:auto;flex:1;scrollbar-width:thin}
+  .front-center{display:flex;flex-direction:column;justify-content:center}
+  .bignum{font-size:15px;font-weight:800;color:color-mix(in srgb,var(--c) 75%,var(--ink));letter-spacing:.02em}
+  .title{font-size:30px;font-weight:800;line-height:1.15;letter-spacing:-.02em;margin:6px 0 16px}
+  .label{font-size:11.5px;font-weight:800;letter-spacing:.07em;color:var(--muted);text-transform:uppercase;margin:18px 0 8px}
+  .callout{background:color-mix(in srgb,var(--c) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 22%,transparent);border-radius:14px;padding:12px 14px;font-size:17px}
+  .pchips{display:flex;flex-wrap:wrap;gap:6px}
+  .pchips span{font-size:13.5px;padding:4px 10px;border-radius:9px;background:var(--sunken)}
+  .pchips span b{color:var(--muted);margin-right:3px}
+  .prompts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .prompts span{font-size:14px;font-weight:600;color:var(--muted);border:1.5px dashed var(--line);padding:6px 12px;border-radius:999px}
+  .tap{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:12px;font-weight:600;color:var(--muted);opacity:.8;pointer-events:none}
+  .small{font-size:13px;font-weight:600;color:var(--muted)}
+  .backtitle{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:0 0 12px}
+  .pattern{display:inline-block;font-size:20px;font-weight:800;margin:8px 0 12px;padding:4px 12px;border-radius:10px;color:color-mix(in srgb,var(--c) 80%,var(--ink));background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .idea{font-size:17px;margin:0 0 12px}
+  .facts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+  .cx{font-weight:700;font-size:14px;padding:4px 11px;border-radius:9px;background:var(--sunken);font-family:var(--mono)}
+  .visual{font-size:14px;font-weight:700;text-decoration:none;padding:4px 11px;border-radius:9px;background:var(--accent-soft)}
+  .code{background:var(--code-bg);color:var(--code-ink);border-radius:14px;padding:14px 16px;font:clamp(11px,2.9vw,13px)/1.6 var(--mono)}
+  .remember{margin:14px 0 0;font-size:15px}
+  .remember b{color:color-mix(in srgb,var(--c) 80%,var(--ink))}
 
-  .nav{display:flex;justify-content:center;gap:10px;margin-top:22px}
-  .nav button{min-width:96px;font-size:15px}
-  #flipBtn{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .nav{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:34px}
+  .round{width:52px;height:52px;border-radius:50%;padding:0;font-size:20px;display:grid;place-items:center}
+  #flipBtn{min-width:120px;height:52px;border-radius:26px;background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-size:15px}
+  .keys{text-align:center;font-size:13px;color:var(--muted);margin-top:14px}
+  kbd{font:600 12px var(--mono);padding:2px 7px;border-radius:6px;border:1px solid var(--line);border-bottom-width:2px;background:var(--surface);color:var(--ink)}
+  @media (max-width:600px){.title{font-size:25px}.body{padding:18px 18px 24px}.callout,.idea{font-size:16px}}
 </style>
 </head>
 <body>
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
 <div class="wrap">
-  <a class="back" href="index.html">← all themes</a>
-  <h1>Flashcards</h1>
-  <div class="bar">
-    <div class="seg"><button id="deckP" class="on">Patterns</button><button id="deckQ">Problems</button></div>
-    <select id="filter" aria-label="Filter cards"></select>
-    <button id="shuffle">Shuffle</button>
-    <span class="count" id="count"></span>
+  <div class="head">
+    <div><h1>Flashcards</h1><p>Say the answer out loud, then flip to check.</p></div>
   </div>
-  <p class="hint">Swipe left or right (or use ← →) to move between cards. Click or tap a card (or press space) to flip it.</p>
-  <div class="stage" id="stage"><div class="ghost"></div></div>
-  <div class="nav"><button id="prev">◀ Prev</button><button id="flipBtn">Flip</button><button id="next">Next ▶</button></div>
+  <div class="toolbar">
+    <div class="seg"><button id="deckP" class="on">Patterns<small></small></button><button id="deckQ">Problems<small></small></button></div>
+    <select id="filter" aria-label="Filter cards"></select>
+    <button id="shuffle">⤮ Shuffle</button>
+  </div>
+  <div class="meter"><div class="progress"><i id="prog"></i></div><span id="count"></span></div>
+  <div class="stage" id="stage"><div class="ghost g2"></div><div class="ghost g1"></div></div>
+  <div class="nav"><button class="round" id="prev" aria-label="Previous card">←</button><button id="flipBtn">Flip card</button><button class="round" id="next" aria-label="Next card">→</button></div>
+  <p class="keys">Swipe or <kbd>←</kbd> <kbd>→</kbd> to move · tap or <kbd>space</kbd> to flip</p>
 </div>
 <script src="cards-data.js"></script>
+<script src="cards-code.js"></script>
+<script src="site.js"></script>
 <script>
 (() => {
   const {patterns, problems} = window.CARDS;
+  const CODE = window.CARD_CODE || {};
+  const hl = window.highlightPython || (s => s);
   // problems that have a step-by-step visual on this site
   const VISUAL = {1: "two-sum.html", 3: "longest-substring.html", 11: "two-pointers.html", 15: "three-sum.html", 19: "linked-list.html",
     42: "trapping-rain-water.html", 49: "arrays-hashing.html", 56: "intervals.html", 62: "unique-paths.html", 78: "backtracking.html",
@@ -80,15 +100,16 @@
     560: "prefix-sum.html", 739: "stack.html", 875: "binary-search.html", 1249: "min-remove-parentheses.html", 1762: "ocean-view.html"};
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const DIFF = {EASY: "var(--easy)", MEDIUM: "var(--medium)", HARD: "var(--hard)"};
+  const title = s => s.toLowerCase().replace(/(^|[\s/&-])(\w)/g, (m, a, b) => a + b.toUpperCase());
   const $ = id => document.getElementById(id);
+  $("deckP").querySelector("small").textContent = patterns.length;
+  $("deckQ").querySelector("small").textContent = problems.length;
 
   let deck = "patterns", filter = "all", shuffled = false, list = [], idx = 0, flipped = false;
 
   function buildFilter() {
-    const opts = deck === "patterns"
-      ? ["all", ...new Set(patterns.map(p => p.category))]
-      : ["all", "EASY", "MEDIUM", "HARD"];
-    $("filter").innerHTML = opts.map(o => `<option value="${esc(o)}">${o === "all" ? (deck === "patterns" ? "All categories" : "All difficulties") : esc(o[0] + o.slice(1).toLowerCase())}</option>`).join("");
+    const opts = deck === "patterns" ? ["all", ...new Set(patterns.map(p => p.category))] : ["all", "EASY", "MEDIUM", "HARD"];
+    $("filter").innerHTML = opts.map(o => `<option value="${esc(o)}">${o === "all" ? (deck === "patterns" ? "All categories" : "All difficulties") : esc(title(o))}</option>`).join("");
     $("filter").value = filter;
   }
   function buildList() {
@@ -97,27 +118,28 @@
     if (shuffled) for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
     idx = 0;
   }
+  // "1 Two Sum, 217 Contains Duplicate, 50 Pow(x, n)" -> chips (split only before a problem number)
+  const chips = s => s.split(/,\s+(?=\d)/).map(p => { const m = p.match(/^(\d+)\s+(.*)$/); return m ? `<span><b>${m[1]}</b>${esc(m[2])}</span>` : `<span>${esc(p)}</span>`; }).join("");
 
   function faces(c) {
     if (deck === "patterns") {
-      return [`<div class="strip" style="background:${c.color}">${esc(c.category)}</div><div class="body">
-          <div class="title">${esc(c.title)}</div>
-          <div class="label">Use when</div><p class="use">${esc(c.use)}</p>
-          <div class="label">Problems on your list</div><p class="probs">${esc(c.problems)}</p></div>`,
-        `<div class="strip" style="background:${c.color}">${esc(c.category)}</div><div class="body">
-          <div class="backtitle">${esc(c.title)}</div>
-          <pre>${esc(c.code)}</pre>
-          <p class="remember"><b>Remember:</b> ${esc(c.remember)}</p></div>`];
+      const strip = `<div class="strip">${esc(c.category)}<em>pattern</em></div>`;
+      return [`${strip}<div class="body"><div class="title">${esc(c.title)}</div>
+          <div class="label">Use when</div><div class="callout">${esc(c.use)}</div>
+          <div class="label">Problems on your list</div><div class="pchips">${chips(c.problems)}</div></div>`,
+        `${strip}<div class="body"><div class="backtitle">${esc(c.title)}</div>
+          <pre class="code">${hl(c.code)}</pre>
+          <p class="remember"><b>Remember:</b> ${esc(c.remember)}</p></div>`, c.color];
     }
-    const v = VISUAL[c.num];
-    return [`<div class="strip" style="background:${DIFF[c.difficulty]}">${esc(c.difficulty)}</div><div class="body">
-        <div class="num">#${c.num}</div><div class="title">${esc(c.title)}</div>
-        <p class="prompt">Pattern? Key idea? Time &amp; space?</p></div>`,
-      `<div class="strip" style="background:${DIFF[c.difficulty]}">${esc(c.difficulty)}</div><div class="body">
-        <div class="small">#${c.num} ${esc(c.title)}</div>
+    const v = VISUAL[c.num], code = CODE[c.num];
+    const strip = `<div class="strip">${esc(c.difficulty)}<em>#${c.num}</em></div>`;
+    return [`${strip}<div class="body front-center"><div class="bignum">PROBLEM #${c.num}</div><div class="title">${esc(c.title)}</div>
+        <div class="prompts"><span>Pattern?</span><span>Key idea?</span><span>Time &amp; space?</span></div></div>`,
+      `${strip}<div class="body"><div class="small">#${c.num} ${esc(c.title)}</div>
         <div class="pattern">${esc(c.pattern)}</div>
         <p class="idea">${esc(c.idea)}</p>
-        <span class="cx">${esc(c.complexity)}</span>${v ? `<a class="visual" href="${v}">▶ See it animated</a>` : ""}</div>`];
+        <div class="facts"><span class="cx">${esc(c.complexity)}</span>${v ? `<a class="visual" href="${v}">▶ See it animated</a>` : ""}</div>
+        ${code ? `<pre class="code">${hl(code)}</pre>` : ""}</div>`, DIFF[c.difficulty]];
   }
 
   let cardEl = null;
@@ -126,22 +148,24 @@
     flipped = false;
     const c = list[idx];
     const el = document.createElement("div");
-    el.className = "card";
-    if (!c) { el.innerHTML = `<div class="flipper"><div class="face"><div class="body"><p>No cards match this filter.</p></div></div></div>`; }
+    el.className = "fc";
+    if (!c) el.innerHTML = `<div class="flipper"><div class="face"><div class="body front-center"><p>No cards match this filter.</p></div></div></div>`;
     else {
-      const [f, b] = faces(c);
+      const [f, b, color] = faces(c);
+      el.style.setProperty("--c", color);
       el.innerHTML = `<div class="flipper"><div class="face">${f}<span class="tap">tap to flip</span></div><div class="face backside">${b}</div></div>`;
     }
     $("stage").appendChild(el);
     cardEl = el;
-    if (enterFrom) {           // slide the new card in from the side it came from
-      el.style.transform = `translateX(${enterFrom * 40}px)`; el.style.opacity = "0";
+    if (enterFrom) {
+      el.style.transform = `translateX(${enterFrom * 40}px) scale(.98)`; el.style.opacity = "0";
       requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add("anim"); el.style.transform = ""; el.style.opacity = ""; }));
       el.addEventListener("transitionend", () => el.classList.remove("anim"), {once: true});
     }
     attachDrag(el);
     $("count").textContent = list.length ? `${idx + 1} / ${list.length}` : "0 / 0";
-    $("stage").querySelector(".ghost").style.display = list.length > 1 ? "" : "none";
+    $("prog").style.width = list.length ? `${((idx + 1) / list.length) * 100}%` : "0";
+    document.querySelectorAll(".ghost").forEach((g, k) => g.style.display = list.length > 2 - k ? "" : "none");
   }
 
   function flip() { if (!cardEl || !list.length) return; flipped = !flipped; cardEl.classList.toggle("flipped", flipped); }
@@ -187,7 +211,7 @@
   $("deckP").onclick = () => setDeck("patterns");
   $("deckQ").onclick = () => setDeck("problems");
   $("filter").onchange = e => { filter = e.target.value; buildList(); render(); };
-  $("shuffle").onclick = () => { shuffled = !shuffled; $("shuffle").textContent = shuffled ? "In order" : "Shuffle"; buildList(); render(); };
+  $("shuffle").onclick = () => { shuffled = !shuffled; $("shuffle").classList.toggle("on", shuffled); buildList(); render(); };
   $("prev").onclick = () => go(-1);
   $("next").onclick = () => go(1);
   $("flipBtn").onclick = flip;

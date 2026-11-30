@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Intervals &amp; Greedy: Merge Intervals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body style="--theme:#3b6e8f">
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
 <div class="wrap">
-  <a class="back" href="index.html">← all themes</a>
   <p class="eyebrow">Intervals &amp; Greedy · <a href="https://leetcode.com/problems/merge-intervals/">LC 56 Merge Intervals</a></p>
   <h1>Combine overlapping meetings into busy blocks</h1>
   <p class="intro">Five meetings are on a calendar in random order. <b>Sort them by start time</b>, then sweep left to right. Each meeting either overlaps the current busy block (stretch the block) or starts after it ends (open a new block). One greedy pass, no going back.</p>
@@ -96,5 +98,6 @@ return merged</pre></div>
   SV.run({steps, draw, expected: EXPECTED, actual: merged});
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>

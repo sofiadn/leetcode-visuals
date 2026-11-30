@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greedy: Best Time to Buy and Sell Stock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body style="--theme:#3b6e8f">
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
 <div class="wrap">
-  <a class="back" href="index.html">← all themes</a>
   <p class="eyebrow">Intervals &amp; Greedy · <a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/">LC 121 Best Time to Buy and Sell Stock</a> · Meta #4</p>
   <h1>Buy low, sell high, in one pass</h1>
   <p class="intro">Walk through the days. Keep the <b>cheapest price so far</b>: that's the best day to have bought. Each day, ask: "if I sold today, what would I make?" Keep the biggest answer. You never need to look back further than that one number.</p>
@@ -94,5 +96,6 @@ return best</pre></div>
   SV.run({steps, draw, expected: EXPECTED, actual: best});
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>

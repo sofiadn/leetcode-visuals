@@ -42,7 +42,8 @@
       throw new Error(`answer ${JSON.stringify(actual)} != expected ${JSON.stringify(expected)}`);
     window.__result = actual;
     $("controls").innerHTML = `<button id="back">◀ Back</button><button id="play">▶ Play</button>` +
-      `<button id="next">Next ▶</button><button id="restart">↺ Restart</button><span class="counter" id="counter"></span>`;
+      `<button id="next">Next ▶</button><button id="restart">↺ Restart</button><span class="counter" id="counter"></span>` +
+      `<div class="progress"><i id="prog"></i></div>`;
     let cur = 0, timer = null;
     function render() {
       const s = steps[cur];
@@ -50,6 +51,7 @@
       const m = $("msg"); m.textContent = s.msg; m.className = "msg " + (s.tone || "");
       $("result").innerHTML = s.result || "";
       $("counter").textContent = `Step ${cur + 1} of ${steps.length}`;
+      $("prog").style.width = `${(cur / Math.max(1, steps.length - 1)) * 100}%`;
       $("back").disabled = cur === 0;
       $("next").disabled = cur === steps.length - 1;
     }

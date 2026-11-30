@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linked List: Remove Nth Node From End</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body style="--theme:#a33a5a">
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
 <div class="wrap">
-  <a class="back" href="index.html">← all themes</a>
   <p class="eyebrow">Linked List · <a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/">LC 19 Remove Nth Node From End of List</a></p>
   <h1>Remove the 2nd node from the end, in one pass</h1>
   <p class="intro">You can only walk a linked list forwards, and you don't know its length. Send a <b>fast</b> pointer ahead first, then walk <b>slow</b> and fast together. When fast falls off the end, slow is standing just before the node to delete.</p>
@@ -111,5 +113,6 @@ return dummy.next</pre></div>
   SV.run({steps, draw, expected: EXPECTED, actual: res});
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>

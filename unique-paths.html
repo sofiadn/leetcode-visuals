@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DP: Unique Paths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body style="--theme:#c0392b">
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
 <div class="wrap">
-  <a class="back" href="index.html">← all themes</a>
   <p class="eyebrow">DP · <a href="https://leetcode.com/problems/unique-paths/">LC 62 Unique Paths</a> · Meta, rising ↑76</p>
   <h1>How many routes from the top-left to the bottom-right?</h1>
   <p class="intro">A robot can only step <b>right</b> or <b>down</b>. To reach any square, it had to arrive from the square above or the square to the left. So the number of routes to a square = routes to the one above + routes to the one on the left. Fill the grid row by row.</p>
@@ -85,5 +87,6 @@ return row[-1]</pre></div>
   SV.run({steps, draw, expected: EXPECTED, actual: dp[M - 1][N - 1]});
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>

@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DP: Decode Ways</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body style="--theme:#c0392b">
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
 <div class="wrap">
-  <a class="back" href="index.html">← all themes</a>
   <p class="eyebrow">DP · <a href="https://leetcode.com/problems/decode-ways/">LC 91 Decode Ways</a> · Meta, new</p>
   <h1>How many ways can "22610" be read as letters?</h1>
   <p class="intro">With A = 1 … Z = 26, a digit string can be split in different ways. At each position the last piece is either <b>one digit</b> (1–9) or <b>two digits</b> (10–26). So ways[i] = ways[i−1] if the single digit works, plus ways[i−2] if the pair works. Watch the 0: it can't stand alone.</p>
@@ -99,5 +101,6 @@ return prev1</pre></div>
   SV.run({steps, draw, expected: EXPECTED, actual: ways[n]});
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>

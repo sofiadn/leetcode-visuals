@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Two Pointers: 3Sum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body style="--theme:#7a4e9e">
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
 <div class="wrap">
-  <a class="back" href="index.html">← all themes</a>
   <p class="eyebrow">Two Pointers · <a href="https://leetcode.com/problems/3sum/">LC 15 3Sum</a> · Meta #3</p>
   <h1>Which three numbers add up to zero?</h1>
   <p class="intro"><b>Sort</b> first. Then fix one number <b>i</b> and squeeze two pointers, <b>L</b> and <b>R</b>, toward each other over the rest. If the sum is too small, move L right (bigger). If it's too big, move R left (smaller). Skip repeated values so no triplet is listed twice.</p>
@@ -100,5 +102,6 @@ return res</pre></div>
   SV.run({steps, draw, expected: EXPECTED, actual: res});
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>
