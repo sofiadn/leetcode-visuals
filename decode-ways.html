@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DP: Decode Ways</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">DP · <a href="https://leetcode.com/problems/decode-ways/">LC 91 Decode Ways</a> · Meta, new</p>
+  <h1>How many ways can "22610" be read as letters?</h1>
+  <p class="intro">With A = 1 … Z = 26, a digit string can be split in different ways. At each position the last piece is either <b>one digit</b> (1–9) or <b>two digits</b> (10–26). So ways[i] = ways[i−1] if the single digit works, plus ways[i−2] if the pair works. Watch the 0: it can't stand alone.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>The two options at this digit</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>digit being added</span>
+        <span><i class="sw" style="border:2px solid var(--green)"></i>option that works</span>
+        <span><i class="sw" style="border:2px solid var(--red)"></i>option that doesn't</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>It's Climbing Stairs (70) with conditions: step 1 if the digit isn't 0, step 2 if the pair is 10–26. <code>ways[0] = 1</code> (empty string, one way). Keep just the last two values: O(n) time, O(1) space.</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>"Count the ways to split / climb / build." Climbing Stairs (70), House Robber II (213), Perfect Squares (279) and Integer Break (343) all fill a 1D table from smaller answers.</p></div>
+    <div class="card"><h3>Python</h3><pre>prev2, prev1 = 1, 1      # ways[i-2], ways[i-1]
+for i in range(len(s)):
+    cur = prev1 if s[i] != "0" else 0
+    if i and 10 &lt;= int(s[i-1:i+1]) &lt;= 26:
+        cur += prev2
+    prev2, prev1 = prev1, cur
+return prev1</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const s = "22610", EXPECTED = 3, n = s.length;
+  const steps = [], ways = Array(n + 1).fill(null);
+  ways[0] = 1;
+  const snap = (i, msg, tone, extra = {}) => steps.push(Object.assign({i, msg, tone, ways: ways.slice()}, extra));
+  // all decodings (for the final display)
+  const all = []; (function go(i, acc) { if (i === n) return all.push(acc.slice());
+    if (s[i] !== "0") go(i + 1, [...acc, s[i]]);
+    if (i + 1 < n && +s.slice(i, i + 2) >= 10 && +s.slice(i, i + 2) <= 26) go(i + 2, [...acc, s.slice(i, i + 2)]); })(0, []);
+
+  snap(-1, `ways[0] = 1: the empty string has exactly one reading (nothing). Now add digits one at a time.`, "");
+  for (let i = 1; i <= n; i++) {
+    const d = s[i - 1], pair = i >= 2 ? s.slice(i - 2, i) : null;
+    const oneOk = d !== "0", twoOk = pair != null && +pair >= 10 && +pair <= 26;
+    ways[i] = (oneOk ? ways[i - 1] : 0) + (twoOk ? ways[i - 2] : 0);
+    const parts = [];
+    parts.push(oneOk ? `"${d}" alone is a letter (${String.fromCharCode(64 + +d)}): +${ways[i - 1]}` : `"0" alone isn't a letter: +0`);
+    if (pair != null) parts.push(twoOk ? `"${pair}" is a letter (${String.fromCharCode(64 + +pair)}): +${ways[i - 2]}` : `"${pair}" is over 26: +0`);
+    snap(i, `Add digit "${d}". ` + parts.join(". ") + `. ways[${i}] = ${ways[i]}.`, "blue", {d, pair, oneOk, twoOk});
+  }
+  snap(n + 1, `ways[${n}] = ${ways[n]}. The readings: ${all.map(a => a.join("·")).join(", ")}.`, "green",
+       {done: true, result: `Answer: ${SV.tok(ways[n], "green")} ` + all.map(a => SV.tok(a.map(x => String.fromCharCode(64 + +x)).join(""), "")).join("")});
+
+  function draw(st) {
+    const cw = 100, x0 = 170;
+    let o = `<text x="4" y="58" font-size="13" fill="var(--muted)">digits</text><text x="4" y="150" font-size="13" fill="var(--muted)">ways</text>`;
+    [...s].forEach((d, j) => {
+      const x = x0 + j * cw, idx = j + 1;
+      let fill = "var(--bg)", stroke = "var(--ink)", text = "var(--ink)";
+      if (idx > st.i && !st.done) { stroke = "var(--line)"; text = "var(--muted)"; }
+      if (idx === st.i) { fill = "var(--blue)"; stroke = fill; text = "var(--onc)"; }
+      o += `<rect x="${x - 30}" y="26" width="60" height="50" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
+           `<text x="${x}" y="59" text-anchor="middle" font-size="22" font-weight="700" fill="${text}">${d}</text>`;
+    });
+    if (st.pair != null) {
+      const x = x0 + (st.i - 2) * cw - 36, col = st.twoOk ? "var(--green)" : "var(--red)";
+      o += `<rect x="${x}" y="18" width="${cw + 72}" height="66" rx="14" fill="none" stroke="${col}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+    }
+    for (let k = 0; k <= n; k++) {
+      const x = x0 + (k - 1) * cw + (k === 0 ? 0 : 0), v = st.ways[k];
+      const isSrc = st.i > 0 && !st.done && ((k === st.i - 1 && st.oneOk) || (k === st.i - 2 && st.twoOk));
+      const isBad = st.i > 0 && !st.done && ((k === st.i - 1 && !st.oneOk) || (k === st.i - 2 && st.pair != null && !st.twoOk));
+      const stroke = isSrc ? "var(--green)" : isBad ? "var(--red)" : k === st.i ? "var(--blue)" : "var(--line)";
+      o += `<rect x="${x - 30}" y="122" width="60" height="44" rx="8" fill="${k === n && st.done ? "var(--greenfill)" : "var(--bg)"}" stroke="${stroke}" stroke-width="${isSrc || isBad ? 3 : 2}"/>` +
+           `<text x="${x}" y="150" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${v == null ? "" : v}</text>` +
+           `<text x="${x}" y="184" text-anchor="middle" font-size="12" fill="var(--muted)">ways[${k}]</text>`;
+    }
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 194">${o}</svg>`;
+    document.getElementById("state").innerHTML = st.d != null
+      ? `<table class="kv"><tr><th>option</th><th>valid?</th><th>adds</th></tr>` +
+        `<tr class="${st.oneOk ? "green" : ""}"><td>"${st.d}" alone</td><td>${st.oneOk ? "yes" : "no (0)"}</td><td>${st.oneOk ? st.ways[st.i - 1] : 0}</td></tr>` +
+        (st.pair != null ? `<tr class="${st.twoOk ? "green" : ""}"><td>"${st.pair}" together</td><td>${st.twoOk ? "yes" : "no (&gt; 26)"}</td><td>${st.twoOk ? st.ways[st.i - 2] : 0}</td></tr>` : "") +
+        `</table>`
+      : `<p class="lbl">ways[i] = (s[i] ≠ 0 ? ways[i−1] : 0) + (10 ≤ pair ≤ 26 ? ways[i−2] : 0)</p>`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: ways[n]});
+})();
+</script>
+</body>
+</html>

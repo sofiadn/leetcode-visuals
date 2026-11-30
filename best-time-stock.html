@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greedy: Best Time to Buy and Sell Stock</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Intervals &amp; Greedy · <a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/">LC 121 Best Time to Buy and Sell Stock</a> · Meta #4</p>
+  <h1>Buy low, sell high, in one pass</h1>
+  <p class="intro">Walk through the days. Keep the <b>cheapest price so far</b>: that's the best day to have bought. Each day, ask: "if I sold today, what would I make?" Keep the biggest answer. You never need to look back further than that one number.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>What we remember</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>today</span>
+        <span><i class="sw" style="background:var(--red)"></i>cheapest day so far (buy)</span>
+        <span><i class="sw" style="background:var(--green)"></i>best buy → sell</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>The best sale on day i always buys at the minimum before day i. So carry the running minimum and compare once per day: O(n) time, O(1) space. Greedy: the past can be summed up in one number.</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>Maximum Subarray (53, Kadane) carries "best sum ending here". Stock II (122) adds up every rise. Maximum Product Subarray (152) carries both a max and a min. Jump Game (55) carries the farthest reach.</p></div>
+    <div class="card"><h3>Python</h3><pre>lowest, best = float("inf"), 0
+for p in prices:
+    lowest = min(lowest, p)
+    best = max(best, p - lowest)
+return best</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const prices = [7, 1, 5, 3, 6, 4], EXPECTED = 5, n = prices.length;
+  const steps = [];
+  let lowDay = null, best = 0, bestPair = null;
+  const snap = (i, msg, tone, extra = {}) => steps.push(Object.assign({i, lowDay, best, bestPair, msg, tone, profit: null}, extra));
+
+  snap(-1, "Six days of prices. We haven't seen any price yet, and the best profit is 0 (doing nothing).", "");
+  for (let i = 0; i < n; i++) {
+    const p = prices[i];
+    if (lowDay === null || p < prices[lowDay]) {
+      const old = lowDay; lowDay = i;
+      snap(i, old === null ? `Day ${i}: $${p}. The first price is the cheapest so far: our best buy day.`
+                           : `Day ${i}: $${p} is cheaper than day ${old} ($${prices[old]}). New best buy day. Selling today would earn $0.`, "red");
+      continue;
+    }
+    const profit = p - prices[lowDay], isBest = profit > best;
+    if (isBest) { best = profit; bestPair = [lowDay, i]; }
+    snap(i, `Day ${i}: $${p}. Bought on day ${lowDay} ($${prices[lowDay]}) and sold today, we'd make $${profit}.` + (isBest ? " New best!" : ` Best is still $${best}.`), isBest ? "green" : "blue", {profit});
+  }
+  snap(n, `Done! Buy on day ${bestPair[0]} at $${prices[bestPair[0]]}, sell on day ${bestPair[1]} at $${prices[bestPair[1]]}: profit $${best}.`, "green", {done: true, result: `Answer: ${SV.tok("$" + best, "green")}`});
+
+  function draw(s) {
+    const cw = 100, x0 = 80, base = 220, U = 24;
+    const X = j => x0 + j * cw, Y = p => base - p * U;
+    let o = "";
+    for (let p = 0; p <= 8; p += 2) o += `<line x1="40" y1="${Y(p)}" x2="640" y2="${Y(p)}" stroke="var(--line)" stroke-width="1"/><text x="34" y="${Y(p) + 4}" text-anchor="end" font-size="12" fill="var(--muted)">$${p}</text>`;
+    const last = s.done ? n - 1 : Math.max(s.i, 0);
+    if (s.i >= 0) o += `<polyline points="${prices.slice(0, last + 1).map((p, j) => `${X(j)},${Y(p)}`).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+    if (s.done || (s.profit != null)) {
+      const [a, b] = s.done ? s.bestPair : [s.lowDay, s.i];
+      const col = s.done || s.tone === "green" ? "var(--green)" : "var(--blue)";
+      o += `<line x1="${X(b) + 22}" y1="${Y(prices[a])}" x2="${X(b) + 22}" y2="${Y(prices[b])}" stroke="${col}" stroke-width="3" marker-end="url(#up)"/>` +
+           `<line x1="${X(a)}" y1="${Y(prices[a])}" x2="${X(b) + 28}" y2="${Y(prices[a])}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 4"/>` +
+           `<text x="${X(b) + 30}" y="${(Y(prices[a]) + Y(prices[b])) / 2 + 5}" font-size="15" font-weight="700" fill="${col}">+$${prices[b] - prices[a]}</text>`;
+    }
+    prices.forEach((p, j) => {
+      let fill = "var(--bg)", stroke = "var(--ink)";
+      if (j > last || s.i < 0) { stroke = "var(--line)"; }
+      if (j === s.lowDay) { fill = "var(--red)"; stroke = fill; }
+      if (j === s.i && !s.done && j !== s.lowDay) { fill = s.tone === "green" ? "var(--green)" : "var(--blue)"; stroke = fill; }
+      if (s.done && (j === s.bestPair[0] || j === s.bestPair[1])) { fill = "var(--green)"; stroke = fill; }
+      o += `<circle cx="${X(j)}" cy="${Y(p)}" r="9" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>` +
+           `<text x="${X(j)}" y="${Y(p) - 16}" text-anchor="middle" font-size="15" font-weight="700" fill="${j > last || s.i < 0 ? "var(--muted)" : "var(--ink)"}">$${p}</text>` +
+           `<text x="${X(j)}" y="${base + 22}" text-anchor="middle" font-size="13" fill="var(--muted)">day ${j}</text>`;
+    });
+    const defs = `<defs><marker id="up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>`;
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 252">${defs}${o}</svg>`;
+    document.getElementById("state").innerHTML =
+      `<table class="kv"><tr><th>cheapest so far</th><td>${s.lowDay == null ? "—" : `$${prices[s.lowDay]} (day ${s.lowDay})`}</td></tr>` +
+      `<tr><th>sell today →</th><td>${s.profit == null ? "—" : "$" + s.profit}</td></tr>` +
+      `<tr class="green"><th>best profit</th><td><b>$${s.best}</b>${s.bestPair ? ` (day ${s.bestPair[0]} → ${s.bestPair[1]})` : ""}</td></tr></table>`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: best});
+})();
+</script>
+</body>
+</html>

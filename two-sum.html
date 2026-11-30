@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrays &amp; Hashing: Two Sum</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Arrays &amp; Hashing · <a href="https://leetcode.com/problems/two-sum/">LC 1 Two Sum</a> · Meta #1</p>
+  <h1>Find the two numbers that add up to 10</h1>
+  <p class="intro">Walk through the numbers once. For each one, work out its <b>partner</b> (target − number) and ask a hash map: "have I already seen the partner?" If yes, you're done. If not, remember this number and its index for later.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>Hash map: number → index</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>current number</span>
+        <span><i class="sw" style="background:var(--red)"></i>partner not seen yet</span>
+        <span><i class="sw" style="background:var(--green)"></i>pair found</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>Turn "find a pair" into "look up one value". The map holds everything seen so far, so each lookup is O(1) and the whole scan is O(n), instead of checking all n²/2 pairs.</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>"Have I seen X before?" Contains Duplicate (217, II 219), Valid Anagram (242), Unique Number of Occurrences (1207) and First Unique Character (387) are all one pass with a set or a counter.</p></div>
+    <div class="card"><h3>Python</h3><pre>seen = {}  # value -> index
+for i, x in enumerate(nums):
+    need = target - x
+    if need in seen:
+        return [seen[need], i]
+    seen[x] = i</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const nums = [3, 8, 4, 11, 6, 1], T = 10, EXPECTED = [2, 4];
+  const steps = [], seen = new Map();
+  let ans = null;
+  const snap = (i, msg, tone, extra = {}) => steps.push(Object.assign({i, msg, tone, seen: [...seen], need: null, hit: null, pair: null}, extra));
+
+  snap(-1, `Target is ${T}. The map is empty. Press Next (or →) to look at the first number.`, "");
+  for (let i = 0; i < nums.length; i++) {
+    const x = nums[i], need = T - x;
+    snap(i, `Look at ${x} (index ${i}). Its partner would be ${T} − ${x} = ${need}. Is ${need} in the map?`, "blue", {need});
+    if (seen.has(need)) {
+      ans = [seen.get(need), i];
+      snap(i, `Yes! ${need} was seen at index ${seen.get(need)}. ${need} + ${x} = ${T}. Answer: [${ans.join(", ")}].`, "green", {need, hit: need, pair: ans, result: `Answer: ${SV.tok("[" + ans.join(", ") + "]", "green")}`});
+      break;
+    }
+    snap(i, `No ${need} yet. Remember ${x} → index ${i}, in case its partner shows up later.`, "red", {need});
+    seen.set(x, i);
+  }
+
+  function draw(s) {
+    let o = "";
+    nums.forEach((v, j) => {
+      const x = 70 + 104 * j;
+      let fill = "var(--bg)", stroke = "var(--ink)", text = "var(--ink)";
+      if (j > s.i) { stroke = "var(--line)"; text = "var(--muted)"; }
+      if (j === s.i) { fill = s.tone === "green" ? "var(--green)" : "var(--blue)"; stroke = fill; text = "var(--onc)"; }
+      if (s.pair && j === s.pair[0]) { fill = "var(--green)"; stroke = fill; text = "var(--onc)"; }
+      o += `<rect x="${x - 34}" y="18" width="68" height="50" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
+           `<text x="${x}" y="50" text-anchor="middle" font-size="20" font-weight="700" fill="${text}">${v}</text>` +
+           `<text x="${x}" y="90" text-anchor="middle" font-size="14" fill="var(--muted)">index ${j}</text>`;
+      if (j === s.i && s.need != null) o += `<text x="${x}" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="var(--blue)">need ${s.need}</text>`;
+    });
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 128">${o}</svg>`;
+    document.getElementById("state").innerHTML = s.seen.length
+      ? `<table class="kv"><tr><th>number</th><th>index</th></tr>${s.seen.map(([v, j]) => `<tr class="${v === s.hit ? "green" : ""}"><td>${v}</td><td>${j}</td></tr>`).join("")}</table>`
+      : `<p class="lbl">(empty map)</p>`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: ans});
+})();
+</script>
+</body>
+</html>

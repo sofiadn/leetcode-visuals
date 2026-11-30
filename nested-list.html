@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trees: Nested List Weight Sum</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .nest{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:24px 12px 10px;position:relative;margin:2px;min-width:76px}
+  .nest > .d{position:absolute;top:3px;left:10px;font-size:12px;color:var(--muted);white-space:nowrap}
+  .nest.cur{border-color:var(--blue);background:var(--bluefill)}
+  .nest.done{border-color:var(--green)}
+  .nest .tok{margin:0}
+  #stage{font-size:16px;overflow-x:auto}
+  #stage .tok{font-size:18px;padding:4px 12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Trees · <a href="https://leetcode.com/problems/nested-list-weight-sum/">LC 339 Nested List Weight Sum</a> · Meta, new</p>
+  <h1>Numbers inside boxes inside boxes</h1>
+  <p class="intro">Each number counts as <b>value × depth</b>: depth 1 at the outer level, 2 one box in, and so on. A nested list is really a tree, so <b>DFS</b> it: walk each box, add numbers times the current depth, and recurse into inner boxes with depth + 1.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>Recursion and running total</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--bluefill);border:1px solid var(--blue)"></i>box we're inside</span>
+        <span><i class="sw" style="background:var(--blue)"></i>number being counted</span>
+        <span><i class="sw" style="background:var(--green)"></i>counted</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>Pass the depth down as a parameter: <code>dfs(list, depth)</code>. Integers are leaves and contribute <code>x × depth</code>. Lists are inner nodes, so recurse with <code>depth + 1</code>. Every element is visited once: O(total elements).</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>Any "carry something down the tree" problem. Sum Root to Leaf Numbers (129) carries the number so far, Diameter (543) returns heights back up, and Symmetric / Same Tree (101, 100) recurse on two trees at once.</p></div>
+    <div class="card"><h3>Python</h3><pre>def dfs(items, depth):
+    total = 0
+    for x in items:
+        if x.isInteger():
+            total += x.getInteger() * depth
+        else:
+            total += dfs(x.getList(), depth + 1)
+    return total
+return dfs(nestedList, 1)</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const data = [[1, 1], 2, [1, [3]]], EXPECTED = 17;
+  // give every list and integer an id path like "0", "2.1.0"
+  const steps = [], counted = new Set();
+  let total = 0;
+  const callStack = [];
+  const snap = (msg, tone, curList, curNum, extra = {}) => steps.push(Object.assign({msg, tone, curList, curNum, counted: new Set(counted), total,
+    stack: callStack.slice(), result: `Total so far: <b>${total}</b>`}, extra));
+  const fmt = v => JSON.stringify(v).replace(/,/g, ", ");
+
+  function dfs(items, depth, path) {
+    callStack.push({path, depth, label: fmt(items)});
+    snap(depth === 1 ? `Start the DFS on the outer list at depth 1.` : `Step into the box ${fmt(items)}: depth goes up to ${depth}.`, "blue", path, null);
+    items.forEach((x, k) => {
+      const p = path === "" ? String(k) : path + "." + k;
+      if (typeof x === "number") {
+        total += x * depth; counted.add(p);
+        snap(`${x} sits at depth ${depth}: add ${x} × ${depth} = ${x * depth}. Total is ${total}.`, "blue", path, p);
+      } else dfs(x, depth + 1, p);
+    });
+    callStack.pop();
+    if (depth > 1) snap(`Finished ${fmt(items)}. Return to the box one level out (depth ${depth - 1}).`, "green", callStack[callStack.length - 1].path, null, {finished: path});
+  }
+  snap(`The list ${fmt(data)}. Every number will count as value × depth.`, "", null, null);
+  dfs(data, 1, "");
+  snap(`Done! Weighted sum = ${total}.`, "green", null, null, {done: true, result: `Answer: ${SV.tok(total, "green")}`});
+
+  function render(items, depth, path, s) {
+    const cls = path === s.curList ? "cur" : (s.done || (s.finishedSet && s.finishedSet.has(path))) ? "done" : "";
+    const inner = items.map((x, k) => {
+      const p = path === "" ? String(k) : path + "." + k;
+      if (typeof x === "number") return SV.tok(x, p === s.curNum ? "blue" : s.counted.has(p) ? "green" : "");
+      return render(x, depth + 1, p, s);
+    }).join("");
+    return `<span class="nest ${cls}"><span class="d">depth ${depth}</span>${inner}</span>`;
+  }
+  // track which lists have been finished up to each step
+  const fin = new Set(); steps.forEach(s => { if (s.finished) fin.add(s.finished); s.finishedSet = new Set(fin); });
+
+  function draw(s) {
+    document.getElementById("stage").innerHTML = `<div style="padding:10px;text-align:center">${render(data, 1, "", s)}</div>`;
+    document.getElementById("state").innerHTML =
+      `<p class="lbl">call stack (innermost at the bottom)</p><div>${s.stack.length ? s.stack.map(c => `<div>${SV.tok(`dfs(depth ${c.depth})`, c.path === s.curList ? "blue" : "")} <span class="lbl">${c.label}</span></div>`).join("") : '<span class="lbl">(empty)</span>'}</div>` +
+      `<p class="lbl">total</p><p style="margin:0;font-size:20px"><b>${s.total}</b></p>`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: total});
+})();
+</script>
+</body>
+</html>

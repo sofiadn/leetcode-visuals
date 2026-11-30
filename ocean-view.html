@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack: Buildings With an Ocean View</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Stack · <a href="https://leetcode.com/problems/buildings-with-an-ocean-view/">LC 1762 Buildings With an Ocean View</a> · Meta, new</p>
+  <h1>Which buildings can see the ocean?</h1>
+  <p class="intro">The ocean is on the right. A building sees it only if <b>every</b> building to its right is shorter. Walk from the ocean inland, remembering the tallest building passed so far. Any building taller than that has a clear view.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>Tallest so far and buildings with a view</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>building being checked</span>
+        <span><i class="sw" style="background:var(--green)"></i>has an ocean view</span>
+        <span><i class="sw" style="background:var(--grey)"></i>view blocked</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>Scan from the side the answer depends on. Going right to left, one number (the tallest so far) holds everything you need: O(n) time, O(1) space. Reverse the list at the end to get indexes in order.</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>Scanning left to right instead, keep a <b>monotonic stack</b>: a new taller building pops the shorter ones it blocks. That's the Daily Temperatures (739), Next Greater Element (496) and Online Stock Span (901) pattern.</p></div>
+    <div class="card"><h3>Python</h3><pre>res, tallest = [], 0
+for i in range(len(h) - 1, -1, -1):
+    if h[i] &gt; tallest:
+        res.append(i)
+        tallest = h[i]
+return res[::-1]</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const h = [4, 3, 2, 6, 1, 5, 2, 1], EXPECTED = [3, 5, 6, 7], n = h.length;
+  const steps = [], view = new Set(), blocked = new Set();
+  let tallest = 0;
+  const snap = (i, msg, tone, extra = {}) => steps.push(Object.assign({i, msg, tone, tallest, view: new Set(view), blocked: new Set(blocked)}, extra));
+
+  snap(null, "The ocean is on the right. Start at the building nearest the water. Tallest so far: 0 (nothing in the way yet).", "");
+  for (let i = n - 1; i >= 0; i--) {
+    if (h[i] > tallest) {
+      view.add(i);
+      snap(i, `Building ${i} (height ${h[i]}) is taller than everything to its right (${tallest}). It sees the ocean! Tallest is now ${h[i]}.`, "green");
+      tallest = h[i];
+    } else {
+      blocked.add(i);
+      snap(i, `Building ${i} (height ${h[i]}) is not taller than ${tallest}, so a building to its right blocks the view.`, "red");
+    }
+  }
+  const res = [...view].sort((a, b) => a - b);
+  snap(null, `Done. Buildings with an ocean view, in order: [${res.join(", ")}].`, "green", {result: `Answer: ${SV.tok("[" + res.join(", ") + "]", "green")}`});
+
+  function draw(s) {
+    const cw = 66, x0 = 24, ground = 200, U = 26;
+    let o = `<rect x="${x0 + n * cw + 4}" y="${ground - 40}" width="${660 - x0 - n * cw - 4}" height="40" fill="var(--bluefill)"/>` +
+            `<text x="${x0 + n * cw + 52}" y="${ground - 14}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--blue)">ocean</text>`;
+    if (s.i != null && s.tallest > 0 && s.i < n - 1) {
+      const y = ground - s.tallest * U;
+      o += `<line x1="${x0 + s.i * cw}" y1="${y}" x2="${x0 + n * cw}" y2="${y}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 5"/>` +
+           `<text x="${x0 + n * cw}" y="${y - 6}" text-anchor="end" font-size="12" fill="var(--red)">tallest to the right: ${s.tallest}</text>`;
+    }
+    h.forEach((v, j) => {
+      const x = x0 + j * cw;
+      let fill = "var(--ink)";
+      if (s.view.has(j)) fill = "var(--green)";
+      if (s.blocked.has(j)) fill = "var(--grey)";
+      if (j === s.i) fill = s.tone === "green" ? "var(--green)" : "var(--red)";
+      o += `<rect x="${x + 6}" y="${ground - v * U}" width="${cw - 12}" height="${v * U}" rx="4" fill="${fill}"/>`;
+      for (let w = 1; w < v; w++) o += `<rect x="${x + 16}" y="${ground - v * U + w * U - 14}" width="10" height="8" fill="var(--bg)" opacity=".5"/><rect x="${x + cw - 26}" y="${ground - v * U + w * U - 14}" width="10" height="8" fill="var(--bg)" opacity=".5"/>`;
+      o += `<text x="${x + cw / 2}" y="${ground + 18}" text-anchor="middle" font-size="13" fill="var(--muted)">#${j} · ${v}</text>`;
+    });
+    o += `<line x1="${x0}" y1="${ground}" x2="${x0 + n * cw}" y2="${ground}" stroke="var(--line)" stroke-width="2"/>`;
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 228">${o}</svg>`;
+    const vs = [...s.view].sort((a, b) => a - b);
+    document.getElementById("state").innerHTML =
+      `<table class="kv"><tr><th>tallest so far</th><td><b>${s.tallest}</b></td></tr></table>` +
+      `<p class="lbl">ocean view</p><div>${vs.length ? vs.map(j => SV.tok(`#${j}`, "green")).join("") : '<span class="lbl">none yet</span>'}</div>`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: res});
+})();
+</script>
+</body>
+</html>

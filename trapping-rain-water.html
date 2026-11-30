@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Pointers: Trapping Rain Water</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Two Pointers · <a href="https://leetcode.com/problems/trapping-rain-water/">LC 42 Trapping Rain Water</a> · Meta #16</p>
+  <h1>How much rain stays between the walls?</h1>
+  <p class="intro">Water above a column rises to the <b>shorter</b> of the tallest wall on its left and the tallest wall on its right. Walk two pointers in from both ends, and always move the side with the lower wall. That side's max is the limit, so its water is already known.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>Running maxes and water</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>column being settled</span>
+        <span><i class="sw" style="background:var(--bluefill);border:1px solid var(--blue)"></i>water trapped</span>
+        <span><i class="sw" style="background:var(--grey)"></i>settled</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>water[i] = min(maxLeft, maxRight) − h[i]. If h[L] &lt; h[R], some wall on the right is at least as tall as maxLeft, so L's water is exactly <code>maxLeft − h[L]</code>. Settle it and step inward. O(n) time, O(1) space.</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>Container With Most Water (11) uses the same "move the shorter side" logic. A monotonic stack (as in Daily Temperatures, 739) also solves this by filling water in horizontal layers.</p></div>
+    <div class="card"><h3>Python</h3><pre>l, r = 0, len(h) - 1
+lmax = rmax = water = 0
+while l &lt; r:
+    if h[l] &lt; h[r]:
+        lmax = max(lmax, h[l])
+        water += lmax - h[l]
+        l += 1
+    else:
+        rmax = max(rmax, h[r])
+        water += rmax - h[r]
+        r -= 1
+return water</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const h = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1], EXPECTED = 6, n = h.length;
+  const steps = [], wat = Array(n).fill(null);
+  let l = 0, r = n - 1, lmax = 0, rmax = 0, water = 0;
+  const snap = (msg, tone, cur, extra = {}) => steps.push(Object.assign({l, r, lmax, rmax, water, cur, wat: wat.slice(), msg, tone,
+    result: `Water so far: <b>${water}</b>`}, extra));
+
+  snap("Start with L on the left end and R on the right end. Both running maxes are 0.", "", null);
+  while (l < r) {
+    if (h[l] < h[r]) {
+      lmax = Math.max(lmax, h[l]); const w = lmax - h[l]; wat[l] = w; water += w;
+      snap(`h[L] = ${h[l]} < h[R] = ${h[r]}, so the left side is the limit. maxLeft = ${lmax}, so column ${l} holds ${lmax} − ${h[l]} = ${w}. Move L right.`, "blue", l);
+      l++;
+    } else {
+      rmax = Math.max(rmax, h[r]); const w = rmax - h[r]; wat[r] = w; water += w;
+      snap(`h[R] = ${h[r]} ≤ h[L] = ${h[l]}, so the right side is the limit. maxRight = ${rmax}, so column ${r} holds ${rmax} − ${h[r]} = ${w}. Move R left.`, "blue", r);
+      r--;
+    }
+  }
+  wat[l] = 0;
+  snap(`L and R met at column ${l}, the tallest wall: it holds nothing. Total trapped water: ${water}.`, "green", null, {done: true, result: `Answer: ${SV.tok(water, "green")}`});
+
+  function draw(s) {
+    const cw = 50, x0 = 30, ground = 210, U = 44;
+    let o = "";
+    h.forEach((v, j) => {
+      const x = x0 + j * cw;
+      if (s.wat[j]) o += `<rect x="${x + 2}" y="${ground - (v + s.wat[j]) * U}" width="${cw - 4}" height="${s.wat[j] * U}" fill="var(--bluefill)" stroke="var(--blue)" stroke-width="1.5"/>`;
+      let fill = s.wat[j] != null ? "var(--grey)" : "var(--ink)";
+      if (j === s.cur) fill = "var(--blue)";
+      if (v) o += `<rect x="${x + 2}" y="${ground - v * U}" width="${cw - 4}" height="${v * U}" rx="3" fill="${fill}"/>`;
+      o += `<text x="${x + cw / 2}" y="${ground + 18}" text-anchor="middle" font-size="13" fill="var(--muted)">${v}</text>`;
+      if (s.wat[j]) o += `<text x="${x + cw / 2}" y="${ground - (v + s.wat[j]) * U - 6}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--blue)">+${s.wat[j]}</text>`;
+    });
+    o += `<line x1="${x0}" y1="${ground}" x2="${x0 + n * cw}" y2="${ground}" stroke="var(--line)" stroke-width="2"/>`;
+    if (!s.done) {
+      o += `<text x="${x0 + s.l * cw + cw / 2}" y="${ground + 40}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--blue)">L</text>` +
+           `<text x="${x0 + s.r * cw + cw / 2}" y="${ground + 40}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--blue)">R</text>`;
+    }
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 260">${o}</svg>`;
+    document.getElementById("state").innerHTML =
+      `<table class="kv"><tr><th>maxLeft</th><th>maxRight</th><th>water</th></tr><tr><td>${s.lmax}</td><td>${s.rmax}</td><td><b>${s.water}</b></td></tr></table>` +
+      `<p class="lbl">water per column</p>${SV.chips(s.wat, n)}`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: water});
+})();
+</script>
+</body>
+</html>

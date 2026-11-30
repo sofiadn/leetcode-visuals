@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Pointers: 3Sum</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Two Pointers · <a href="https://leetcode.com/problems/3sum/">LC 15 3Sum</a> · Meta #3</p>
+  <h1>Which three numbers add up to zero?</h1>
+  <p class="intro"><b>Sort</b> first. Then fix one number <b>i</b> and squeeze two pointers, <b>L</b> and <b>R</b>, toward each other over the rest. If the sum is too small, move L right (bigger). If it's too big, move R left (smaller). Skip repeated values so no triplet is listed twice.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>Current sum and triplets found</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--ink)"></i>i (fixed)</span>
+        <span><i class="sw" style="background:var(--blue)"></i>L and R</span>
+        <span><i class="sw" style="background:var(--green)"></i>sums to 0</span>
+        <span><i class="sw" style="background:var(--red)"></i>skipped duplicate</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>Sorting makes the sum predictable: L right means bigger, R left means smaller. So each fixed i takes a single O(n) squeeze, O(n²) in total instead of O(n³). Skipping equal neighbours removes duplicate triplets.</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>3Sum Closest (16, rising ↑101) uses the same squeeze but keeps the sum nearest the target. Two Sum II (167) is a single squeeze. Container With Most Water (11) and Trapping Rain Water (42) squeeze from both ends too.</p></div>
+    <div class="card"><h3>Python</h3><pre>nums.sort(); res = []
+for i in range(len(nums) - 2):
+    if i and nums[i] == nums[i-1]: continue
+    l, r = i + 1, len(nums) - 1
+    while l &lt; r:
+        s = nums[i] + nums[l] + nums[r]
+        if s &lt; 0: l += 1
+        elif s &gt; 0: r -= 1
+        else:
+            res.append([nums[i], nums[l], nums[r]])
+            l += 1
+            while l &lt; r and nums[l] == nums[l-1]:
+                l += 1
+return res</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const input = [-1, 0, 1, 2, -1, -4], EXPECTED = [[-1, -1, 2], [-1, 0, 1]];
+  const a = input.slice().sort((x, y) => x - y), n = a.length, steps = [], res = [];
+  const snap = (i, l, r, msg, tone, extra = {}) => steps.push(Object.assign({i, l, r, msg, tone, res: res.map(t => t.slice()), sorted: true}, extra));
+
+  steps.push({i: null, l: null, r: null, msg: `The input: [${input.join(", ")}]. First, sort it.`, tone: "", res: [], sorted: false});
+  snap(null, null, null, `Sorted: [${a.join(", ")}]. Now fix each i in turn and squeeze L and R over the numbers to its right.`, "blue");
+  for (let i = 0; i < n - 2; i++) {
+    if (i > 0 && a[i] === a[i - 1]) { snap(i, null, null, `a[${i}] = ${a[i]} is the same as the previous i. Every triplet it could make is already found. Skip.`, "red", {skipI: true}); continue; }
+    let l = i + 1, r = n - 1;
+    snap(i, l, r, `Fix i = ${i} (value ${a[i]}). We need L + R = ${-a[i]}. Start L just after i and R at the end.`, "blue");
+    while (l < r) {
+      const s = a[i] + a[l] + a[r];
+      if (s < 0) { snap(i, l, r, `${a[i]} + ${a[l]} + ${a[r]} = ${s}. Too small, so move L right to a bigger number.`, "blue", {sum: s}); l++; }
+      else if (s > 0) { snap(i, l, r, `${a[i]} + ${a[l]} + ${a[r]} = ${s}. Too big, so move R left to a smaller number.`, "blue", {sum: s}); r--; }
+      else {
+        res.push([a[i], a[l], a[r]]);
+        snap(i, l, r, `${a[i]} + ${a[l]} + ${a[r]} = 0. Found [${a[i]}, ${a[l]}, ${a[r]}]! Move L on, skipping any repeats of ${a[l]}.`, "green", {sum: s});
+        l++;
+        while (l < r && a[l] === a[l - 1]) { snap(i, l, r, `a[${l}] = ${a[l]} repeats the value we just used. Skip it.`, "red", {skipL: true}); l++; }
+      }
+    }
+  }
+  snap(null, null, null, `Done! Triplets that sum to 0: ${res.map(t => "[" + t.join(", ") + "]").join(" and ")}.`, "green",
+       {result: `Answer: ${res.map(t => SV.tok("[" + t.join(", ") + "]", "green")).join(" ")}`});
+
+  function draw(s) {
+    const arr = s.sorted ? a : input, x = j => 70 + 104 * j;
+    let o = "";
+    arr.forEach((v, j) => {
+      let fill = "var(--bg)", stroke = "var(--ink)", text = "var(--ink)";
+      if (s.i != null && j < s.i) { stroke = "var(--line)"; text = "var(--muted)"; }
+      if (j === s.i) { fill = s.skipI ? "var(--red)" : "var(--ink)"; stroke = fill; text = s.skipI ? "var(--onc)" : "var(--bg)"; }
+      if (j === s.l || j === s.r) { fill = s.tone === "green" ? "var(--green)" : (j === s.l && s.skipL ? "var(--red)" : "var(--blue)"); stroke = fill; text = "var(--onc)"; }
+      if (s.tone === "green" && j === s.i && s.sum === 0) { fill = "var(--green)"; stroke = fill; text = "var(--onc)"; }
+      o += `<rect x="${x(j) - 34}" y="18" width="68" height="50" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
+           `<text x="${x(j)}" y="50" text-anchor="middle" font-size="20" font-weight="700" fill="${text}">${v}</text>` +
+           `<text x="${x(j)}" y="88" text-anchor="middle" font-size="13" fill="var(--muted)">#${j}</text>`;
+    });
+    const lab = (j, t, y) => `<text x="${x(j)}" y="${y}" text-anchor="middle" font-size="16" font-weight="700" fill="${t === "i" ? "var(--ink)" : "var(--blue)"}">${t}</text>`;
+    if (s.i != null) o += lab(s.i, "i", 112);
+    if (s.l != null) o += lab(s.l, "L", 112);
+    if (s.r != null) o += lab(s.r, "R", s.r === s.l ? 132 : 112);
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 140">${o}</svg>`;
+    document.getElementById("state").innerHTML =
+      (s.sum != null ? `<p class="lbl">current sum</p><p style="margin:0;font-size:18px"><b>${a[s.i]} + ${a[s.l]} + ${a[s.r]} = ${s.sum}</b> ${SV.tok(s.sum < 0 ? "too small → L++" : s.sum > 0 ? "too big → R--" : "zero ✓", s.sum === 0 ? "green" : "blue")}</p>` : "") +
+      `<p class="lbl">triplets found</p><div>${s.res.length ? s.res.map(t => SV.tok("[" + t.join(", ") + "]", "green")).join("") : '<span class="lbl">none yet</span>'}</div>`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: res});
+})();
+</script>
+</body>
+</html>

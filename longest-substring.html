@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sliding Window: Longest Substring Without Repeating Characters</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Sliding Window · <a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/">LC 3 Longest Substring Without Repeating Characters</a> · Meta #12</p>
+  <h1>The longest stretch with no repeated letter</h1>
+  <p class="intro">This window <b>grows and shrinks</b>. The right edge takes in one letter at a time. If that letter is already inside the window, the left edge jumps to just past its previous position. A map of "where did I last see each letter" makes the jump instant.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>Last seen: letter → index</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--redfill);border:1px solid var(--red)"></i>window</span>
+        <span><i class="sw" style="background:var(--blue)"></i>new letter (right edge)</span>
+        <span><i class="sw" style="background:var(--red)"></i>repeat inside the window</span>
+        <span><i class="sw" style="background:var(--green)"></i>best window</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>Grow on the right, shrink on the left only when the window breaks the rule. Watch out: a letter seen <i>before</i> the left edge (a stale entry) doesn't count, hence <code>last[ch] &gt;= left</code>. Each edge only moves forward: O(n).</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>"Longest / shortest stretch such that…" Max Consecutive Ones III (1004), Fruit Into Baskets (904), Longest Repeating Character Replacement (424), Permutation in String (567) and Minimum Size Subarray Sum (209) are all on the Meta list.</p></div>
+    <div class="card"><h3>Python</h3><pre>last, left, best = {}, 0, 0
+for right, ch in enumerate(s):
+    if ch in last and last[ch] &gt;= left:
+        left = last[ch] + 1
+    last[ch] = right
+    best = max(best, right - left + 1)
+return best</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const s = "abcbdeaf", EXPECTED = 6, n = s.length;
+  const steps = [], last = new Map();
+  let left = 0, best = 0, bestWin = null;
+  const snap = (r, msg, tone, extra = {}) => steps.push(Object.assign({r, left, best, bestWin, last: [...last], msg, tone,
+    result: `Longest so far: <b>${best}</b>`}, extra));
+
+  snap(-1, `The string is "${s}". The window starts empty at the left.`, "");
+  for (let r = 0; r < n; r++) {
+    const ch = s[r];
+    if (last.has(ch) && last.get(ch) >= left) {
+      const p = last.get(ch);
+      snap(r, `"${ch}" is already in the window, at index ${p}. Jump the left edge to ${p + 1}, just past it.`, "red", {dup: p});
+      left = p + 1;
+    } else if (last.has(ch)) {
+      snap(r, `"${ch}" was seen at index ${last.get(ch)}, but that's before the left edge (${left}), so it's not in the window. A stale entry: ignore it.`, "blue", {stale: last.get(ch)});
+    }
+    last.set(ch, r);
+    const len = r - left + 1, isBest = len > best;
+    if (isBest) { best = len; bestWin = [left, r]; }
+    snap(r, `Window "${s.slice(left, r + 1)}" (indexes ${left}–${r}) has length ${len}.` + (isBest ? " New longest!" : ` Best is still ${best}.`), isBest ? "green" : "blue");
+  }
+  snap(n, `Done! The longest stretch with no repeats is "${s.slice(bestWin[0], bestWin[1] + 1)}": length ${best}.`, "green", {done: true, result: `Answer: ${SV.tok(best, "green")}`});
+
+  function draw(st) {
+    const cw = 72, x0 = 42;
+    let o = "";
+    const [a, b] = st.done ? st.bestWin : [st.left, st.r];
+    if (st.r >= 0 && b >= a) {
+      const col = st.done || st.tone === "green" ? "green" : "red";
+      o += `<rect x="${x0 + a * cw - 4}" y="22" width="${(b - a + 1) * cw + 8 - cw + 64}" height="68" rx="12" fill="var(--${col}fill)" stroke="var(--${col})" stroke-width="2.5"/>`;
+    }
+    [...s].forEach((ch, j) => {
+      const x = x0 + j * cw;
+      let fill = "var(--bg)", stroke = "var(--ink)", text = "var(--ink)";
+      if (j > st.r && !st.done) { stroke = "var(--line)"; text = "var(--muted)"; }
+      if (j === st.r && !st.done) { fill = st.tone === "red" ? "var(--red)" : "var(--blue)"; stroke = fill; text = "var(--onc)"; }
+      if (j === st.dup) { fill = "var(--red)"; stroke = fill; text = "var(--onc)"; }
+      if (j === st.stale) { stroke = "var(--grey)"; text = "var(--grey)"; }
+      o += `<rect x="${x}" y="30" width="56" height="52" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2"${j === st.stale ? ' stroke-dasharray="5 4"' : ""}/>` +
+           `<text x="${x + 28}" y="63" text-anchor="middle" font-size="22" font-weight="700" fill="${text}">${ch}</text>` +
+           `<text x="${x + 28}" y="108" text-anchor="middle" font-size="13" fill="var(--muted)">${j}</text>`;
+    });
+    if (st.r >= 0 && !st.done) {
+      o += `<text x="${x0 + st.left * cw + 28}" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="var(--red)">left</text>`;
+      o += `<text x="${x0 + st.r * cw + 28}" y="${st.r === st.left ? 150 : 132}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--blue)">right</text>`;
+    }
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 158">${o}</svg>`;
+    document.getElementById("state").innerHTML = st.last.length
+      ? `<table class="kv"><tr><th>letter</th>${st.last.map(([c]) => `<td>${c}</td>`).join("")}</tr><tr><th>last index</th>${st.last.map(([c, j]) => `<td style="${j < st.left ? "color:var(--grey)" : ""}">${j}</td>`).join("")}</tr></table><p class="lbl">grey = before the left edge (stale)</p>`
+      : `<p class="lbl">(empty map)</p>`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: best});
+})();
+</script>
+</body>
+</html>

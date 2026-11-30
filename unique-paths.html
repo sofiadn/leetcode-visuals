@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DP: Unique Paths</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">DP · <a href="https://leetcode.com/problems/unique-paths/">LC 62 Unique Paths</a> · Meta, rising ↑76</p>
+  <h1>How many routes from the top-left to the bottom-right?</h1>
+  <p class="intro">A robot can only step <b>right</b> or <b>down</b>. To reach any square, it had to arrive from the square above or the square to the left. So the number of routes to a square = routes to the one above + routes to the one on the left. Fill the grid row by row.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>This square</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>square being filled</span>
+        <span><i class="sw" style="border:2px solid var(--red)"></i>the two squares it adds up</span>
+        <span><i class="sw" style="background:var(--green)"></i>finish</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p><code>dp[r][c] = dp[r−1][c] + dp[r][c−1]</code>, with the top row and left column all 1 (only one straight way there). It's a 2D table, but you only ever need the row above, so one row of size n is enough. O(m·n).</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>Unique Paths II (63) sets blocked squares to 0. Triangle (120) takes a min instead of a sum. LCS (1143), Edit Distance (72) and Distinct Subsequences (115) fill the same kind of grid over two strings.</p></div>
+    <div class="card"><h3>Python</h3><pre>row = [1] * n
+for _ in range(1, m):
+    for c in range(1, n):
+        row[c] += row[c - 1]   # above + left
+return row[-1]</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const M = 3, N = 5, EXPECTED = 15;
+  const steps = [], dp = Array.from({length: M}, () => Array(N).fill(null));
+  const snap = (cur, msg, tone, extra = {}) => steps.push(Object.assign({cur, msg, tone, dp: dp.map(r => r.slice())}, extra));
+
+  snap(null, `A ${M} × ${N} grid. The robot starts top-left and wants the bottom-right, moving only right or down.`, "");
+  for (let c = 0; c < N; c++) dp[0][c] = 1;
+  snap([0, null], "Top row: the only way to reach any of these is to keep going right. So each is 1.", "blue", {row0: true});
+  for (let r = 0; r < M; r++) dp[r][0] = 1;
+  snap([null, 0], "Left column: the only way down there is straight down. Also 1 each.", "blue", {col0: true});
+  for (let r = 1; r < M; r++) for (let c = 1; c < N; c++) {
+    dp[r][c] = dp[r - 1][c] + dp[r][c - 1];
+    snap([r, c], `Square (${r},${c}): ${dp[r - 1][c]} routes from above + ${dp[r][c - 1]} from the left = ${dp[r][c]}.`, r === M - 1 && c === N - 1 ? "green" : "blue", {from: [[r - 1, c], [r, c - 1]]});
+  }
+  snap(null, `The bottom-right square holds the answer: ${dp[M - 1][N - 1]} different routes.`, "green", {done: true, result: `Answer: ${SV.tok(dp[M - 1][N - 1], "green")}`});
+
+  function draw(s) {
+    const cs = 84, x0 = (660 - N * cs) / 2, y0 = 14;
+    let o = "";
+    for (let r = 0; r < M; r++) for (let c = 0; c < N; c++) {
+      const x = x0 + c * cs, y = y0 + r * cs, v = s.dp[r][c];
+      const isCur = s.cur && ((s.cur[0] === r && s.cur[1] === c) || (s.row0 && r === 0) || (s.col0 && c === 0));
+      const isFrom = s.from && s.from.some(([a, b]) => a === r && b === c);
+      let fill = v == null ? "var(--card)" : "var(--bg)", stroke = "var(--line)", text = "var(--ink)";
+      if (isFrom) { stroke = "var(--red)"; }
+      if (isCur) { fill = s.tone === "green" ? "var(--green)" : "var(--blue)"; stroke = fill; text = "var(--onc)"; }
+      if (s.done && r === M - 1 && c === N - 1) { fill = "var(--green)"; stroke = fill; text = "var(--onc)"; }
+      o += `<rect x="${x + 3}" y="${y + 3}" width="${cs - 6}" height="${cs - 6}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${isFrom ? 3.5 : 2}"/>`;
+      if (v != null) o += `<text x="${x + cs / 2}" y="${y + cs / 2 + 8}" text-anchor="middle" font-size="24" font-weight="700" fill="${text}">${v}</text>`;
+    }
+    o += `<text x="${x0 + 12}" y="${y0 + 22}" font-size="16">🤖</text>` +
+         `<text x="${x0 + N * cs - 12}" y="${y0 + M * cs - 10}" text-anchor="end" font-size="16">🏁</text>`;
+    if (s.from) {
+      const [r, c] = s.cur, cx = x0 + c * cs + cs / 2, cy = y0 + r * cs + cs / 2;
+      o += `<line x1="${cx}" y1="${cy - cs + 20}" x2="${cx}" y2="${cy - 28}" stroke="var(--red)" stroke-width="3" marker-end="url(#ar)"/>` +
+           `<line x1="${cx - cs + 26}" y1="${cy}" x2="${cx - 30}" y2="${cy}" stroke="var(--red)" stroke-width="3" marker-end="url(#ar)"/>`;
+    }
+    const defs = `<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker></defs>`;
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 ${y0 * 2 + M * cs}">${defs}${o}</svg>`;
+    document.getElementById("state").innerHTML = s.from
+      ? `<table class="kv"><tr><th>from above</th><td>${s.dp[s.from[0][0]][s.from[0][1]]}</td></tr><tr><th>from the left</th><td>${s.dp[s.from[1][0]][s.from[1][1]]}</td></tr><tr class="${s.tone}"><th>routes here</th><td><b>${s.dp[s.cur[0]][s.cur[1]]}</b></td></tr></table>`
+      : `<p class="lbl">routes(r, c) = routes(r−1, c) + routes(r, c−1)</p>`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: dp[M - 1][N - 1]});
+})();
+</script>
+</body>
+</html>

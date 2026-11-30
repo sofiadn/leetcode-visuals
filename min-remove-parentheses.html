@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack: Minimum Remove to Make Valid Parentheses</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← all themes</a>
+  <p class="eyebrow">Stack · <a href="https://leetcode.com/problems/minimum-remove-to-make-valid-parentheses/">LC 1249 Minimum Remove to Make Valid Parentheses</a> · Meta, rising ↑74</p>
+  <h1>Delete the fewest brackets so they all match</h1>
+  <p class="intro">Scan left to right. Each <b>(</b> waits on a stack for its partner. A <b>)</b> takes the most recent waiting <b>(</b>. If nobody is waiting, that <b>)</b> has to go. At the end, any <b>(</b> still waiting never got closed, so those go too.</p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>Stack of unmatched "(" positions</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>current character</span>
+        <span><i class="sw" style="border:2px solid var(--blue)"></i>"(" waiting on the stack</span>
+        <span><i class="sw" style="background:var(--green)"></i>matched pair</span>
+        <span><i class="sw" style="background:var(--red)"></i>removed</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The trick</h3><p>Store <b>indexes</b> on the stack, not characters, so you know exactly which "(" to delete at the end. Every unmatched bracket must go and every matched one stays, so this is the minimum. O(n).</p></div>
+    <div class="card"><h3>When to reach for it</h3><p>Valid Parentheses (20, Meta #2) is the same scan with a yes/no answer. Minimum Add (921), Max Nesting Depth (1614) and Remove Outermost (1021) just keep a counter. Longest Valid Parentheses (32) stacks indexes too.</p></div>
+    <div class="card"><h3>Python</h3><pre>stack, remove = [], set()
+for i, ch in enumerate(s):
+    if ch == "(":
+        stack.append(i)
+    elif ch == ")":
+        if stack: stack.pop()
+        else: remove.add(i)
+remove |= set(stack)
+return "".join(c for i, c in enumerate(s)
+               if i not in remove)</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const s = "(a(b)c))d(", EXPECTED = "(a(b)c)d", n = s.length;
+  const steps = [], stack = [], pairOf = {}, removed = new Set();
+  const snap = (i, msg, tone, extra = {}) => steps.push(Object.assign({i, msg, tone, stack: stack.slice(), pairOf: {...pairOf}, removed: new Set(removed)}, extra));
+
+  snap(-1, `The string is "${s}". The stack is empty.`, "");
+  for (let i = 0; i < n; i++) {
+    const ch = s[i];
+    if (ch === "(") { stack.push(i); snap(i, `"(" at ${i}: push its index. It waits for a partner.`, "blue"); }
+    else if (ch === ")") {
+      if (stack.length) { const j = stack.pop(); pairOf[i] = j; pairOf[j] = i; snap(i, `")" at ${i}: the most recent waiting "(" is at ${j}. Pop it: they match.`, "green"); }
+      else { removed.add(i); snap(i, `")" at ${i}: nobody is waiting on the stack. This one can never match, so remove it.`, "red"); }
+    } else snap(i, `"${ch}" is a letter: always keep it.`, "blue");
+  }
+  if (stack.length) { stack.forEach(j => removed.add(j)); const left = stack.slice(); stack.length = 0;
+    snap(n, `End of string. "(" at ${left.join(", ")} never found a partner. Remove ${left.length > 1 ? "them" : "it"}.`, "red"); }
+  const out = [...s].filter((_, i) => !removed.has(i)).join("");
+  snap(n, `Done! Removed ${removed.size} bracket${removed.size > 1 ? "s" : ""}. Result: "${out}".`, "green", {done: true, result: `Answer: ${SV.tok('"' + out + '"', "green")}`});
+
+  function draw(st) {
+    const cw = 62, x0 = 20;
+    let o = "";
+    [...s].forEach((ch, j) => {
+      const x = x0 + j * cw;
+      let fill = "var(--bg)", stroke = "var(--ink)", text = "var(--ink)";
+      if (j > st.i) { stroke = "var(--line)"; text = "var(--muted)"; }
+      if (st.stack.includes(j)) { stroke = "var(--blue)"; }
+      if (st.pairOf[j] != null) { fill = "var(--greenfill)"; stroke = "var(--green)"; }
+      if (j === st.i) { fill = st.tone === "red" ? "var(--red)" : st.tone === "green" ? "var(--green)" : "var(--blue)"; stroke = fill; text = "var(--onc)"; }
+      if (st.removed.has(j)) { fill = "var(--red)"; stroke = fill; text = "var(--onc)"; }
+      o += `<rect x="${x}" y="40" width="52" height="54" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>` +
+           `<text x="${x + 26}" y="75" text-anchor="middle" font-size="24" font-weight="700" fill="${text}">${ch}</text>` +
+           `<text x="${x + 26}" y="116" text-anchor="middle" font-size="13" fill="var(--muted)">${j}</text>`;
+      if (st.removed.has(j)) o += `<line x1="${x + 6}" y1="88" x2="${x + 46}" y2="46" stroke="var(--onc)" stroke-width="3"/>`;
+    });
+    // arcs between matched pairs
+    Object.keys(st.pairOf).map(Number).filter(a => a < st.pairOf[a]).forEach(a => {
+      const b = st.pairOf[a], xa = x0 + a * cw + 26, xb = x0 + b * cw + 26, hgt = 10 + (b - a) * 3;
+      o += `<path d="M${xa} 38 C ${xa} ${38 - hgt}, ${xb} ${38 - hgt}, ${xb} 38" fill="none" stroke="var(--green)" stroke-width="2"/>`;
+    });
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 128">${o}</svg>`;
+    document.getElementById("state").innerHTML =
+      `<p class="lbl">top →</p><div>${st.stack.length ? st.stack.map(j => SV.tok(`( at ${j}`, "")).join("") : '<span class="lbl">(empty)</span>'}</div>` +
+      `<p class="lbl">marked for removal</p><div>${st.removed.size ? [...st.removed].sort((a, b) => a - b).map(j => SV.tok(`${s[j]} at ${j}`, "red")).join("") : '<span class="lbl">nothing yet</span>'}</div>`;
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: out});
+})();
+</script>
+</body>
+</html>
