@@ -32,12 +32,12 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>A min-heap of size k holds the k largest seen so far, and its root is the smallest of them: the kth largest. Each push/pop costs O(log k), so O(n log k) total. Much cheaper than sorting when k is small.</p></div>
     <div class="card"><h3>When to reach for it</h3><p>"Top k", "next most frequent", "always grab the biggest." Sort Characters by Frequency (451) and Task Scheduler (621) pop by count. Find Median (295) balances two heaps.</p></div>
-    <div class="card"><h3>Python</h3><pre>heap = []
-for x in nums:
-    heapq.heappush(heap, x)
-    if len(heap) &gt; k:
-        heapq.heappop(heap)   # drop smallest
-return heap[0]</pre></div>
+    <div class="card"><h3>Python</h3><pre>top_k = []                         # min-heap of the k largest
+for num in nums:
+    heapq.heappush(top_k, num)
+    if len(top_k) &gt; k:
+        heapq.heappop(top_k)       # drop the smallest
+return top_k[0]</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>

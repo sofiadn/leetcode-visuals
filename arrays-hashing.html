@@ -39,10 +39,10 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>Turn each item into a <b>key</b> that's identical for everything that belongs together. Here the key is the sorted letters ("tea" → "aet"). A letter-count tuple works too and avoids the sort.</p></div>
     <div class="card"><h3>When to reach for it</h3><p>"Group", "count" or "have I seen this?" questions. Top K Frequent (347) counts with a map, and Longest Consecutive Sequence (128) uses a set to check neighbours in O(1).</p></div>
-    <div class="card"><h3>Python</h3><pre>groups = defaultdict(list)
-for w in words:
-    key = "".join(sorted(w))
-    groups[key].append(w)
+    <div class="card"><h3>Python</h3><pre>groups = defaultdict(list)         # sorted letters -&gt; words
+for word in words:
+    key = "".join(sorted(word))
+    groups[key].append(word)
 return list(groups.values())</pre></div>
   </div>
 </div>

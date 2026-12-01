@@ -32,11 +32,11 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p><code>dp[r][c] = dp[r−1][c] + dp[r][c−1]</code>, with the top row and left column all 1 (only one straight way there). It's a 2D table, but you only ever need the row above, so one row of size n is enough. O(m·n).</p></div>
     <div class="card"><h3>When to reach for it</h3><p>Unique Paths II (63) sets blocked squares to 0. Triangle (120) takes a min instead of a sum. LCS (1143), Edit Distance (72) and Distinct Subsequences (115) fill the same kind of grid over two strings.</p></div>
-    <div class="card"><h3>Python</h3><pre>row = [1] * n
+    <div class="card"><h3>Python</h3><pre>paths_in_row = [1] * n            # top row: one way each
 for _ in range(1, m):
-    for c in range(1, n):
-        row[c] += row[c - 1]   # above + left
-return row[-1]</pre></div>
+    for col in range(1, n):
+        paths_in_row[col] += paths_in_row[col - 1]   # above + left
+return paths_in_row[-1]</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>

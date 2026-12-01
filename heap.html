@@ -82,10 +82,10 @@
   <div class="cards">
     <div class="card"><h3>Board rule</h3><p>Every boss is taller than their direct reports. That's the only rule, so the rest of the board is only loosely sorted. Only the top spot, <code>heap[0]</code>, means anything: it's the tallest person on the board.</p></div>
     <div class="card"><h3>Lazy removal</h3><p>When someone walks out of the window we don't hunt for them in the board. They stay buried (grey, dashed). We only check the top: if the top person has already left, we pop them and check again. Each push and pop costs O(log n), so the total is O(n log n).</p></div>
-    <div class="card"><h3>Python</h3><pre>heapq.heappush(heap, (-h, i))
-while heap[0][1] &lt;= i - k:
+    <div class="card"><h3>Python</h3><pre>heapq.heappush(heap, (-height, index))      # negate: max-heap
+while heap[0][1] &lt;= index - k:               # top already left the window
     heapq.heappop(heap)
-res.append(-heap[0][0])</pre></div>
+maxes.append(-heap[0][0])</pre></div>
   </div>
 </div>
 

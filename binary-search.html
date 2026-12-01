@@ -33,15 +33,15 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>If speed s finishes in time, every faster speed does too. That yes/no line ("no, no, no, yes, yes…") is sorted, so binary search finds the first "yes" in O(log max) checks, each costing O(n).</p></div>
     <div class="card"><h3>When to reach for it</h3><p>"Minimum X such that it works." Bouquets (1482), Ship Packages (1011) and Split Array (410) are the same shape. Rotated Array (33) and Peak Element (162) search an index instead of an answer.</p></div>
-    <div class="card"><h3>Python</h3><pre>lo, hi = 1, max(piles)
-while lo &lt; hi:
-    mid = (lo + hi) // 2
-    hours = sum(ceil(p / mid) for p in piles)
+    <div class="card"><h3>Python</h3><pre>slowest, fastest = 1, max(piles)
+while slowest &lt; fastest:
+    speed = (slowest + fastest) // 2
+    hours = sum(ceil(pile / speed) for pile in piles)
     if hours &lt;= h:
-        hi = mid      # fits: try slower
+        fastest = speed            # fits: try slower
     else:
-        lo = mid + 1  # too slow
-return lo</pre></div>
+        slowest = speed + 1        # too slow
+return slowest</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>

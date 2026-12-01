@@ -32,13 +32,14 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>Area = shorter wall × width. Moving the <b>taller</b> wall inward makes it narrower and can't raise the water level, so it can never win. Only moving the shorter wall might find more. That's n−1 checks instead of n²/2.</p></div>
     <div class="card"><h3>When to reach for it</h3><p>Pairs in a sorted or "squeeze from both ends" setup. 3Sum (15) fixes one number, then squeezes two pointers. Sort Colors (75) and Trapping Rain Water (42) also walk pointers toward each other.</p></div>
-    <div class="card"><h3>Python</h3><pre>l, r, best = 0, len(h) - 1, 0
-while l &lt; r:
-    best = max(best, min(h[l], h[r]) * (r - l))
-    if h[l] &lt; h[r]:
-        l += 1
+    <div class="card"><h3>Python</h3><pre>left, right, best = 0, len(height) - 1, 0
+while left &lt; right:
+    water_level = min(height[left], height[right])
+    best = max(best, water_level * (right - left))
+    if height[left] &lt; height[right]:
+        left += 1                  # move the shorter wall
     else:
-        r -= 1
+        right -= 1
 return best</pre></div>
   </div>
 </div>

@@ -32,17 +32,17 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>water[i] = min(maxLeft, maxRight) − h[i]. If h[L] &lt; h[R], some wall on the right is at least as tall as maxLeft, so L's water is exactly <code>maxLeft − h[L]</code>. Settle it and step inward. O(n) time, O(1) space.</p></div>
     <div class="card"><h3>When to reach for it</h3><p>Container With Most Water (11) uses the same "move the shorter side" logic. A monotonic stack (as in Daily Temperatures, 739) also solves this by filling water in horizontal layers.</p></div>
-    <div class="card"><h3>Python</h3><pre>l, r = 0, len(h) - 1
-lmax = rmax = water = 0
-while l &lt; r:
-    if h[l] &lt; h[r]:
-        lmax = max(lmax, h[l])
-        water += lmax - h[l]
-        l += 1
+    <div class="card"><h3>Python</h3><pre>left, right = 0, len(height) - 1
+left_max = right_max = water = 0
+while left &lt; right:
+    if height[left] &lt; height[right]:
+        left_max = max(left_max, height[left])
+        water += left_max - height[left]
+        left += 1
     else:
-        rmax = max(rmax, h[r])
-        water += rmax - h[r]
-        r -= 1
+        right_max = max(right_max, height[right])
+        water += right_max - height[right]
+        right -= 1
 return water</pre></div>
   </div>
 </div>

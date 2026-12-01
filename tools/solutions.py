@@ -2,6 +2,7 @@
 # Each block starts with "# --- <problem number>". tools/build_card_code.py turns the
 # blocks into cards-code.js; tools/test_solutions.py runs them against small tests.
 # ListNode / TreeNode are LeetCode's usual node classes (defined in the test file).
+# Naming: parameters keep LeetCode's names; everything else uses descriptive names.
 from collections import Counter, OrderedDict, defaultdict, deque
 from math import ceil, inf
 import bisect
@@ -9,11 +10,12 @@ import heapq
 
 # --- 1
 def two_sum(nums, target):
-    seen = {}                      # value -> index
-    for i, x in enumerate(nums):
-        if target - x in seen:
-            return [seen[target - x], i]
-        seen[x] = i
+    index_of = {}                          # value -> index where we saw it
+    for index, num in enumerate(nums):
+        partner = target - num
+        if partner in index_of:
+            return [index_of[partner], index]
+        index_of[num] = index
 
 # --- 2
 def add_two_numbers(l1, l2):
@@ -29,218 +31,221 @@ def add_two_numbers(l1, l2):
 
 # --- 3
 def length_of_longest_substring(s):
-    last, left, best = {}, 0, 0
-    for right, ch in enumerate(s):
-        if ch in last and last[ch] >= left:
-            left = last[ch] + 1
-        last[ch] = right
-        best = max(best, right - left + 1)
-    return best
+    last_seen = {}                         # character -> last index
+    window_start = longest = 0
+    for window_end, char in enumerate(s):
+        if char in last_seen and last_seen[char] >= window_start:
+            window_start = last_seen[char] + 1     # jump past the repeat
+        last_seen[char] = window_end
+        longest = max(longest, window_end - window_start + 1)
+    return longest
 
 # --- 4
-def find_median_sorted_arrays(a, b):
-    if len(a) > len(b):
-        a, b = b, a
-    m, n = len(a), len(b)
-    lo, hi = 0, m
-    while lo <= hi:
-        i = (lo + hi) // 2            # take i from a
-        j = (m + n + 1) // 2 - i      # and j from b
-        a_left = a[i - 1] if i else -inf
-        a_right = a[i] if i < m else inf
-        b_left = b[j - 1] if j else -inf
-        b_right = b[j] if j < n else inf
-        if a_left <= b_right and b_left <= a_right:
-            if (m + n) % 2:
-                return max(a_left, b_left)
-            return (max(a_left, b_left) + min(a_right, b_right)) / 2
-        if a_left > b_right:
-            hi = i - 1
+def find_median_sorted_arrays(nums1, nums2):
+    small, big = (nums1, nums2) if len(nums1) <= len(nums2) else (nums2, nums1)
+    total = len(small) + len(big)
+    low, high = 0, len(small)
+    while low <= high:
+        take_small = (low + high) // 2              # how many from small
+        take_big = (total + 1) // 2 - take_small    # the rest from big
+        small_left = small[take_small - 1] if take_small else -inf
+        small_right = small[take_small] if take_small < len(small) else inf
+        big_left = big[take_big - 1] if take_big else -inf
+        big_right = big[take_big] if take_big < len(big) else inf
+        if small_left <= big_right and big_left <= small_right:
+            if total % 2:
+                return max(small_left, big_left)
+            return (max(small_left, big_left) + min(small_right, big_right)) / 2
+        if small_left > big_right:
+            high = take_small - 1
         else:
-            lo = i + 1
+            low = take_small + 1
 
 # --- 5
 def longest_palindrome(s):
     best = ""
     for center in range(len(s)):
-        for l, r in ((center, center), (center, center + 1)):
-            while l >= 0 and r < len(s) and s[l] == s[r]:
-                l, r = l - 1, r + 1
-            if r - l - 1 > len(best):
-                best = s[l + 1:r]
+        for left, right in ((center, center), (center, center + 1)):
+            while left >= 0 and right < len(s) and s[left] == s[right]:
+                left, right = left - 1, right + 1
+            if right - left - 1 > len(best):
+                best = s[left + 1:right]
     return best
 
 # --- 7
 def reverse(x):
     sign = -1 if x < 0 else 1
-    x, rev = abs(x), 0
-    while x:
-        rev = rev * 10 + x % 10
-        x //= 10
-    rev *= sign
-    return rev if -2**31 <= rev <= 2**31 - 1 else 0
+    remaining, reversed_num = abs(x), 0
+    while remaining:
+        last_digit = remaining % 10
+        reversed_num = reversed_num * 10 + last_digit
+        remaining //= 10
+    reversed_num *= sign
+    return reversed_num if -2**31 <= reversed_num <= 2**31 - 1 else 0
 
 # --- 9
 def is_palindrome_number(x):
     if x < 0 or (x % 10 == 0 and x != 0):
         return False
-    half = 0
-    while x > half:                # reverse only half the digits
-        half = half * 10 + x % 10
+    reversed_half = 0
+    while x > reversed_half:               # reverse only half the digits
+        reversed_half = reversed_half * 10 + x % 10
         x //= 10
-    return x == half or x == half // 10
+    return x == reversed_half or x == reversed_half // 10
 
 # --- 11
 def max_area(height):
-    l, r, best = 0, len(height) - 1, 0
-    while l < r:
-        best = max(best, min(height[l], height[r]) * (r - l))
-        if height[l] < height[r]:
-            l += 1
+    left, right, best = 0, len(height) - 1, 0
+    while left < right:
+        water_level = min(height[left], height[right])
+        best = max(best, water_level * (right - left))
+        if height[left] < height[right]:
+            left += 1                      # move the shorter wall
         else:
-            r -= 1
+            right -= 1
     return best
 
 # --- 13
 def roman_to_int(s):
-    val = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
+    value = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
     total = 0
-    for i, ch in enumerate(s):
-        if i + 1 < len(s) and val[ch] < val[s[i + 1]]:
-            total -= val[ch]       # IV, IX, XL ...
+    for index, symbol in enumerate(s):
+        next_symbol = s[index + 1] if index + 1 < len(s) else None
+        if next_symbol and value[symbol] < value[next_symbol]:
+            total -= value[symbol]         # IV, IX, XL ...
         else:
-            total += val[ch]
+            total += value[symbol]
     return total
 
 # --- 14
 def longest_common_prefix(strs):
     prefix = strs[0]
-    for s in strs[1:]:
-        while not s.startswith(prefix):
+    for word in strs[1:]:
+        while not word.startswith(prefix):
             prefix = prefix[:-1]
     return prefix
 
 # --- 15
 def three_sum(nums):
     nums.sort()
-    res = []
-    for i in range(len(nums) - 2):
-        if i and nums[i] == nums[i - 1]:
-            continue
-        l, r = i + 1, len(nums) - 1
-        while l < r:
-            s = nums[i] + nums[l] + nums[r]
-            if s < 0:
-                l += 1
-            elif s > 0:
-                r -= 1
+    triplets = []
+    for first in range(len(nums) - 2):
+        if first > 0 and nums[first] == nums[first - 1]:
+            continue                       # same first number as before
+        left, right = first + 1, len(nums) - 1
+        while left < right:
+            total = nums[first] + nums[left] + nums[right]
+            if total < 0:
+                left += 1
+            elif total > 0:
+                right -= 1
             else:
-                res.append([nums[i], nums[l], nums[r]])
-                l += 1
-                while l < r and nums[l] == nums[l - 1]:
-                    l += 1
-    return res
+                triplets.append([nums[first], nums[left], nums[right]])
+                left += 1
+                while left < right and nums[left] == nums[left - 1]:
+                    left += 1              # skip duplicate lefts
+    return triplets
 
 # --- 16
 def three_sum_closest(nums, target):
     nums.sort()
-    best = nums[0] + nums[1] + nums[2]
-    for i in range(len(nums) - 2):
-        l, r = i + 1, len(nums) - 1
-        while l < r:
-            s = nums[i] + nums[l] + nums[r]
-            if abs(s - target) < abs(best - target):
-                best = s
-            if s < target:
-                l += 1
-            elif s > target:
-                r -= 1
+    closest = nums[0] + nums[1] + nums[2]
+    for first in range(len(nums) - 2):
+        left, right = first + 1, len(nums) - 1
+        while left < right:
+            total = nums[first] + nums[left] + nums[right]
+            if abs(total - target) < abs(closest - target):
+                closest = total
+            if total < target:
+                left += 1
+            elif total > target:
+                right -= 1
             else:
-                return s
-    return best
+                return total
+    return closest
 
 # --- 17
 def letter_combinations(digits):
     if not digits:
         return []
-    keys = {"2": "abc", "3": "def", "4": "ghi", "5": "jkl",
-            "6": "mno", "7": "pqrs", "8": "tuv", "9": "wxyz"}
-    res, path = [], []
-    def backtrack(i):
-        if i == len(digits):
-            res.append("".join(path))
+    letters_for = {"2": "abc", "3": "def", "4": "ghi", "5": "jkl",
+                   "6": "mno", "7": "pqrs", "8": "tuv", "9": "wxyz"}
+    combinations, path = [], []
+    def backtrack(digit_index):
+        if digit_index == len(digits):
+            combinations.append("".join(path))
             return
-        for ch in keys[digits[i]]:
-            path.append(ch)
-            backtrack(i + 1)
+        for letter in letters_for[digits[digit_index]]:
+            path.append(letter)
+            backtrack(digit_index + 1)
             path.pop()
     backtrack(0)
-    return res
+    return combinations
 
 # --- 19
 def remove_nth_from_end(head, n):
     dummy = ListNode(0, head)
     slow = fast = dummy
-    for _ in range(n + 1):
+    for _ in range(n + 1):                 # fast gets an n+1 head start
         fast = fast.next
     while fast:
         slow, fast = slow.next, fast.next
-    slow.next = slow.next.next
+    slow.next = slow.next.next             # skip the target node
     return dummy.next
 
 # --- 20
 def is_valid(s):
-    pairs = {")": "(", "]": "[", "}": "{"}
-    stack = []
-    for ch in s:
-        if ch in pairs:
-            if not stack or stack.pop() != pairs[ch]:
+    opener_for = {")": "(", "]": "[", "}": "{"}
+    open_brackets = []
+    for char in s:
+        if char in opener_for:
+            if not open_brackets or open_brackets.pop() != opener_for[char]:
                 return False
         else:
-            stack.append(ch)
-    return not stack
+            open_brackets.append(char)
+    return not open_brackets
 
 # --- 21
-def merge_two_lists(l1, l2):
+def merge_two_lists(list1, list2):
     dummy = tail = ListNode(0)
-    while l1 and l2:
-        if l1.val <= l2.val:
-            tail.next, l1 = l1, l1.next
+    while list1 and list2:
+        if list1.val <= list2.val:
+            tail.next, list1 = list1, list1.next
         else:
-            tail.next, l2 = l2, l2.next
+            tail.next, list2 = list2, list2.next
         tail = tail.next
-    tail.next = l1 or l2
+    tail.next = list1 or list2
     return dummy.next
 
 # --- 22
 def generate_parenthesis(n):
-    res = []
-    def backtrack(path, open_, close):
-        if len(path) == 2 * n:
-            res.append(path)
+    results = []
+    def backtrack(current, open_count, close_count):
+        if len(current) == 2 * n:
+            results.append(current)
             return
-        if open_ < n:
-            backtrack(path + "(", open_ + 1, close)
-        if close < open_:
-            backtrack(path + ")", open_, close + 1)
+        if open_count < n:
+            backtrack(current + "(", open_count + 1, close_count)
+        if close_count < open_count:
+            backtrack(current + ")", open_count, close_count + 1)
     backtrack("", 0, 0)
-    return res
+    return results
 
 # --- 23
 def merge_k_lists(lists):
-    heap = [(node.val, i, node) for i, node in enumerate(lists) if node]
+    heap = [(node.val, list_id, node) for list_id, node in enumerate(lists) if node]
     heapq.heapify(heap)
     dummy = tail = ListNode(0)
     while heap:
-        _, i, node = heapq.heappop(heap)
-        tail.next = tail = node
-        if node.next:
-            heapq.heappush(heap, (node.next.val, i, node.next))
+        _, list_id, smallest = heapq.heappop(heap)
+        tail.next = tail = smallest
+        if smallest.next:
+            heapq.heappush(heap, (smallest.next.val, list_id, smallest.next))
     return dummy.next
 
 # --- 26
 def remove_duplicates(nums):
-    write = 1
+    write = 1                              # next free spot for a new value
     for read in range(1, len(nums)):
         if nums[read] != nums[write - 1]:
             nums[write] = nums[read]
@@ -249,101 +254,104 @@ def remove_duplicates(nums):
 
 # --- 31
 def next_permutation(nums):
-    i = len(nums) - 2
-    while i >= 0 and nums[i] >= nums[i + 1]:
-        i -= 1
-    if i >= 0:
-        j = len(nums) - 1
-        while nums[j] <= nums[i]:
-            j -= 1
-        nums[i], nums[j] = nums[j], nums[i]
-    nums[i + 1:] = reversed(nums[i + 1:])
+    pivot = len(nums) - 2
+    while pivot >= 0 and nums[pivot] >= nums[pivot + 1]:
+        pivot -= 1                         # first dip from the right
+    if pivot >= 0:
+        swap_with = len(nums) - 1
+        while nums[swap_with] <= nums[pivot]:
+            swap_with -= 1
+        nums[pivot], nums[swap_with] = nums[swap_with], nums[pivot]
+    nums[pivot + 1:] = reversed(nums[pivot + 1:])
 
 # --- 33
 def search_rotated(nums, target):
-    lo, hi = 0, len(nums) - 1
-    while lo <= hi:
-        mid = (lo + hi) // 2
+    low, high = 0, len(nums) - 1
+    while low <= high:
+        mid = (low + high) // 2
         if nums[mid] == target:
             return mid
-        if nums[lo] <= nums[mid]:              # left half sorted
-            if nums[lo] <= target < nums[mid]:
-                hi = mid - 1
+        if nums[low] <= nums[mid]:                 # left half is sorted
+            if nums[low] <= target < nums[mid]:
+                high = mid - 1
             else:
-                lo = mid + 1
-        else:                                  # right half sorted
-            if nums[mid] < target <= nums[hi]:
-                lo = mid + 1
+                low = mid + 1
+        else:                                      # right half is sorted
+            if nums[mid] < target <= nums[high]:
+                low = mid + 1
             else:
-                hi = mid - 1
+                high = mid - 1
     return -1
 
 # --- 34
 def search_range(nums, target):
-    left = bisect.bisect_left(nums, target)
-    if left == len(nums) or nums[left] != target:
+    first = bisect.bisect_left(nums, target)
+    if first == len(nums) or nums[first] != target:
         return [-1, -1]
-    return [left, bisect.bisect_right(nums, target) - 1]
+    last = bisect.bisect_right(nums, target) - 1
+    return [first, last]
 
 # --- 39
 def combination_sum(candidates, target):
-    res, path = [], []
+    combos, path = [], []
     def backtrack(start, remaining):
         if remaining == 0:
-            res.append(path[:])
+            combos.append(path[:])
             return
-        for i in range(start, len(candidates)):
-            if candidates[i] <= remaining:
-                path.append(candidates[i])
-                backtrack(i, remaining - candidates[i])   # i: reuse allowed
+        for index in range(start, len(candidates)):
+            number = candidates[index]
+            if number <= remaining:
+                path.append(number)
+                backtrack(index, remaining - number)   # same index: reuse allowed
                 path.pop()
     backtrack(0, target)
-    return res
+    return combos
 
 # --- 42
 def trap(height):
-    l, r = 0, len(height) - 1
-    lmax = rmax = water = 0
-    while l < r:
-        if height[l] < height[r]:
-            lmax = max(lmax, height[l])
-            water += lmax - height[l]
-            l += 1
+    left, right = 0, len(height) - 1
+    left_max = right_max = water = 0
+    while left < right:
+        if height[left] < height[right]:
+            left_max = max(left_max, height[left])
+            water += left_max - height[left]
+            left += 1
         else:
-            rmax = max(rmax, height[r])
-            water += rmax - height[r]
-            r -= 1
+            right_max = max(right_max, height[right])
+            water += right_max - height[right]
+            right -= 1
     return water
 
 # --- 46
 def permute(nums):
-    res, path, used = [], [], set()
+    permutations, path, used = [], [], set()
     def backtrack():
         if len(path) == len(nums):
-            res.append(path[:])
+            permutations.append(path[:])
             return
-        for x in nums:
-            if x not in used:
-                used.add(x); path.append(x)
+        for num in nums:
+            if num not in used:
+                used.add(num); path.append(num)
                 backtrack()
-                used.remove(x); path.pop()
+                used.remove(num); path.pop()
     backtrack()
-    return res
+    return permutations
 
 # --- 48
-def rotate_image(m):
-    n = len(m)
-    for i in range(n):                 # transpose
-        for j in range(i + 1, n):
-            m[i][j], m[j][i] = m[j][i], m[i][j]
-    for row in m:                      # reverse each row
+def rotate_image(matrix):
+    size = len(matrix)
+    for row in range(size):                # transpose
+        for col in range(row + 1, size):
+            matrix[row][col], matrix[col][row] = matrix[col][row], matrix[row][col]
+    for row in matrix:                     # reverse each row
         row.reverse()
 
 # --- 49
-def group_anagrams(words):
-    groups = defaultdict(list)
-    for w in words:
-        groups["".join(sorted(w))].append(w)
+def group_anagrams(strs):
+    groups = defaultdict(list)             # sorted letters -> words
+    for word in strs:
+        key = "".join(sorted(word))
+        groups[key].append(word)
     return list(groups.values())
 
 # --- 50
@@ -352,49 +360,49 @@ def my_pow(x, n):
         x, n = 1 / x, -n
     result = 1
     while n:
-        if n % 2:
+        if n % 2 == 1:
             result *= x
-        x *= x
-        n //= 2
+        x *= x                             # square the base
+        n //= 2                            # halve the exponent
     return result
 
 # --- 53
 def max_sub_array(nums):
-    cur = best = nums[0]
-    for x in nums[1:]:
-        cur = max(x, cur + x)          # extend or restart
-        best = max(best, cur)
+    current = best = nums[0]
+    for num in nums[1:]:
+        current = max(num, current + num)  # extend or restart
+        best = max(best, current)
     return best
 
 # --- 54
 def spiral_order(matrix):
-    res = []
+    result = []
     top, bottom = 0, len(matrix) - 1
     left, right = 0, len(matrix[0]) - 1
     while top <= bottom and left <= right:
-        for c in range(left, right + 1):
-            res.append(matrix[top][c])
+        for col in range(left, right + 1):
+            result.append(matrix[top][col])
         top += 1
-        for r in range(top, bottom + 1):
-            res.append(matrix[r][right])
+        for row in range(top, bottom + 1):
+            result.append(matrix[row][right])
         right -= 1
         if top <= bottom:
-            for c in range(right, left - 1, -1):
-                res.append(matrix[bottom][c])
+            for col in range(right, left - 1, -1):
+                result.append(matrix[bottom][col])
             bottom -= 1
         if left <= right:
-            for r in range(bottom, top - 1, -1):
-                res.append(matrix[r][left])
+            for row in range(bottom, top - 1, -1):
+                result.append(matrix[row][left])
             left += 1
-    return res
+    return result
 
 # --- 55
 def can_jump(nums):
     farthest = 0
-    for i, jump in enumerate(nums):
-        if i > farthest:
-            return False
-        farthest = max(farthest, i + jump)
+    for index, jump in enumerate(nums):
+        if index > farthest:
+            return False                   # can't even reach here
+        farthest = max(farthest, index + jump)
     return True
 
 # --- 56
@@ -402,108 +410,111 @@ def merge(intervals):
     intervals.sort()
     merged = [intervals[0]]
     for start, end in intervals[1:]:
-        if start <= merged[-1][1]:
-            merged[-1][1] = max(merged[-1][1], end)
+        last = merged[-1]
+        if start <= last[1]:
+            last[1] = max(last[1], end)    # overlap: stretch it
         else:
             merged.append([start, end])
     return merged
 
 # --- 62
 def unique_paths(m, n):
-    row = [1] * n
+    paths_in_row = [1] * n                 # top row: one way each
     for _ in range(1, m):
-        for c in range(1, n):
-            row[c] += row[c - 1]       # above + left
-    return row[-1]
+        for col in range(1, n):
+            paths_in_row[col] += paths_in_row[col - 1]   # above + left
+    return paths_in_row[-1]
 
 # --- 70
 def climb_stairs(n):
-    a, b = 1, 1
+    two_back, one_back = 1, 1
     for _ in range(n - 1):
-        a, b = b, a + b
-    return b
+        two_back, one_back = one_back, one_back + two_back
+    return one_back
 
 # --- 71
 def simplify_path(path):
-    stack = []
+    folders = []
     for part in path.split("/"):
         if part == "..":
-            if stack:
-                stack.pop()
+            if folders:
+                folders.pop()
         elif part and part != ".":
-            stack.append(part)
-    return "/" + "/".join(stack)
+            folders.append(part)
+    return "/" + "/".join(folders)
 
 # --- 72
-def min_distance(a, b):
-    m, n = len(a), len(b)
-    dp = [[0] * (n + 1) for _ in range(m + 1)]
-    for i in range(m + 1):
-        dp[i][0] = i
-    for j in range(n + 1):
-        dp[0][j] = j
-    for i in range(1, m + 1):
-        for j in range(1, n + 1):
-            if a[i - 1] == b[j - 1]:
-                dp[i][j] = dp[i - 1][j - 1]
+def min_distance(word1, word2):
+    rows, cols = len(word1), len(word2)
+    dist = [[0] * (cols + 1) for _ in range(rows + 1)]
+    for i in range(rows + 1):
+        dist[i][0] = i                     # delete everything
+    for j in range(cols + 1):
+        dist[0][j] = j                     # insert everything
+    for i in range(1, rows + 1):
+        for j in range(1, cols + 1):
+            if word1[i - 1] == word2[j - 1]:
+                dist[i][j] = dist[i - 1][j - 1]
             else:
-                dp[i][j] = 1 + min(dp[i - 1][j],      # delete
-                                   dp[i][j - 1],      # insert
-                                   dp[i - 1][j - 1])  # replace
-    return dp[m][n]
+                dist[i][j] = 1 + min(dist[i - 1][j],      # delete
+                                     dist[i][j - 1],      # insert
+                                     dist[i - 1][j - 1])  # replace
+    return dist[rows][cols]
 
 # --- 73
 def set_zeroes(matrix):
-    rows, cols = set(), set()
-    for r, row in enumerate(matrix):
-        for c, v in enumerate(row):
-            if v == 0:
-                rows.add(r); cols.add(c)
-    for r, row in enumerate(matrix):
-        for c in range(len(row)):
-            if r in rows or c in cols:
-                row[c] = 0
+    zero_rows, zero_cols = set(), set()
+    for row, values in enumerate(matrix):
+        for col, value in enumerate(values):
+            if value == 0:
+                zero_rows.add(row); zero_cols.add(col)
+    for row, values in enumerate(matrix):
+        for col in range(len(values)):
+            if row in zero_rows or col in zero_cols:
+                values[col] = 0
 
 # --- 76
 def min_window(s, t):
-    need = Counter(t)
+    still_needed = Counter(t)
     missing = len(t)
-    left = 0
-    best = (inf, 0, 0)
-    for right, ch in enumerate(s):
-        if need[ch] > 0:
+    window_start = 0
+    best_len, best_start = inf, 0
+    for window_end, char in enumerate(s):
+        if still_needed[char] > 0:
             missing -= 1
-        need[ch] -= 1
-        while missing == 0:                    # window covers t: shrink
-            if right - left + 1 < best[0]:
-                best = (right - left + 1, left, right + 1)
-            need[s[left]] += 1
-            if need[s[left]] > 0:
+        still_needed[char] -= 1
+        while missing == 0:                        # window covers t: shrink
+            if window_end - window_start + 1 < best_len:
+                best_len = window_end - window_start + 1
+                best_start = window_start
+            leaving = s[window_start]
+            still_needed[leaving] += 1
+            if still_needed[leaving] > 0:
                 missing += 1
-            left += 1
-    return s[best[1]:best[2]]
+            window_start += 1
+    return "" if best_len == inf else s[best_start:best_start + best_len]
 
 # --- 78
 def subsets(nums):
-    res, path = [], []
+    all_subsets, path = [], []
     def backtrack(start):
-        res.append(path[:])            # save a COPY
-        for i in range(start, len(nums)):
-            path.append(nums[i])
-            backtrack(i + 1)
+        all_subsets.append(path[:])        # save a COPY
+        for index in range(start, len(nums)):
+            path.append(nums[index])
+            backtrack(index + 1)
             path.pop()
     backtrack(0)
-    return res
+    return all_subsets
 
 # --- 88
 def merge_sorted(nums1, m, nums2, n):
-    i, j, k = m - 1, n - 1, m + n - 1
-    while j >= 0:                      # fill from the back
-        if i >= 0 and nums1[i] > nums2[j]:
-            nums1[k] = nums1[i]; i -= 1
+    last1, last2, write = m - 1, n - 1, m + n - 1
+    while last2 >= 0:                      # fill from the back
+        if last1 >= 0 and nums1[last1] > nums2[last2]:
+            nums1[write] = nums1[last1]; last1 -= 1
         else:
-            nums1[k] = nums2[j]; j -= 1
-        k -= 1
+            nums1[write] = nums2[last2]; last2 -= 1
+        write -= 1
 
 # --- 98
 def is_valid_bst(root):
@@ -512,91 +523,96 @@ def is_valid_bst(root):
             return True
         if not low < node.val < high:
             return False
-        return check(node.left, low, node.val) and check(node.right, node.val, high)
+        return (check(node.left, low, node.val) and
+                check(node.right, node.val, high))
     return check(root, -inf, inf)
 
 # --- 102
 def level_order(root):
-    res, q = [], deque([root] if root else [])
-    while q:
+    levels, queue = [], deque([root] if root else [])
+    while queue:
         level = []
-        for _ in range(len(q)):
-            node = q.popleft()
+        for _ in range(len(queue)):        # exactly this level's nodes
+            node = queue.popleft()
             level.append(node.val)
-            if node.left: q.append(node.left)
-            if node.right: q.append(node.right)
-        res.append(level)
-    return res
+            if node.left: queue.append(node.left)
+            if node.right: queue.append(node.right)
+        levels.append(level)
+    return levels
 
 # --- 121
 def max_profit(prices):
-    lowest, best = inf, 0
-    for p in prices:
-        lowest = min(lowest, p)
-        best = max(best, p - lowest)
-    return best
+    cheapest, best_profit = inf, 0
+    for price in prices:
+        cheapest = min(cheapest, price)
+        best_profit = max(best_profit, price - cheapest)
+    return best_profit
 
 # --- 122
 def max_profit_ii(prices):
-    return sum(max(0, b - a) for a, b in zip(prices, prices[1:]))
+    profit = 0
+    for today, tomorrow in zip(prices, prices[1:]):
+        if tomorrow > today:
+            profit += tomorrow - today     # collect every rise
+    return profit
 
 # --- 125
 def is_palindrome(s):
-    l, r = 0, len(s) - 1
-    while l < r:
-        if not s[l].isalnum():
-            l += 1
-        elif not s[r].isalnum():
-            r -= 1
-        elif s[l].lower() != s[r].lower():
+    left, right = 0, len(s) - 1
+    while left < right:
+        if not s[left].isalnum():
+            left += 1
+        elif not s[right].isalnum():
+            right -= 1
+        elif s[left].lower() != s[right].lower():
             return False
         else:
-            l, r = l + 1, r - 1
+            left, right = left + 1, right - 1
     return True
 
 # --- 128
 def longest_consecutive(nums):
-    num_set, best = set(nums), 0
-    for x in num_set:
-        if x - 1 not in num_set:       # only start at the beginning of a run
+    num_set, longest = set(nums), 0
+    for num in num_set:
+        if num - 1 not in num_set:         # only start at the beginning of a run
             length = 1
-            while x + length in num_set:
+            while num + length in num_set:
                 length += 1
-            best = max(best, length)
-    return best
+            longest = max(longest, length)
+    return longest
 
 # --- 129
 def sum_numbers(root):
-    def dfs(node, cur):
+    def dfs(node, number_so_far):
         if not node:
             return 0
-        cur = cur * 10 + node.val
+        number_so_far = number_so_far * 10 + node.val
         if not node.left and not node.right:
-            return cur
-        return dfs(node.left, cur) + dfs(node.right, cur)
+            return number_so_far           # leaf: a full number
+        return dfs(node.left, number_so_far) + dfs(node.right, number_so_far)
     return dfs(root, 0)
 
 # --- 131
 def partition(s):
-    res, path = [], []
+    partitions, pieces = [], []
     def backtrack(start):
         if start == len(s):
-            res.append(path[:])
+            partitions.append(pieces[:])
             return
         for end in range(start + 1, len(s) + 1):
             piece = s[start:end]
             if piece == piece[::-1]:
-                path.append(piece)
+                pieces.append(piece)
                 backtrack(end)
-                path.pop()
+                pieces.pop()
     backtrack(0)
-    return res
+    return partitions
 
 # --- 136
 def single_number(nums):
     result = 0
-    for x in nums:
-        result ^= x                    # pairs cancel out
+    for num in nums:
+        result ^= num                      # pairs cancel out
     return result
 
 # --- 141
@@ -610,66 +626,70 @@ def has_cycle(head):
 
 # --- 143
 def reorder_list(head):
-    slow = fast = head                 # 1. find the middle
+    slow = fast = head                     # 1. find the middle
     while fast and fast.next:
         slow, fast = slow.next, fast.next.next
-    prev, cur = None, slow.next        # 2. reverse the second half
+    prev, current = None, slow.next        # 2. reverse the second half
     slow.next = None
-    while cur:
-        cur.next, prev, cur = prev, cur, cur.next
-    first, second = head, prev         # 3. merge alternately
+    while current:
+        next_node = current.next
+        current.next = prev
+        prev, current = current, next_node
+    first, second = head, prev             # 3. merge alternately
     while second:
-        first.next, first = second, first.next
-        second.next, second = first, second.next
+        first_next, second_next = first.next, second.next
+        first.next, second.next = second, first_next
+        first, second = first_next, second_next
 
 # --- 146
 class LRUCache:
     def __init__(self, capacity):
-        self.cap, self.d = capacity, OrderedDict()
+        self.capacity = capacity
+        self.cache = OrderedDict()             # oldest first, newest last
 
     def get(self, key):
-        if key not in self.d:
+        if key not in self.cache:
             return -1
-        self.d.move_to_end(key)
-        return self.d[key]
+        self.cache.move_to_end(key)            # mark as most recently used
+        return self.cache[key]
 
     def put(self, key, value):
-        self.d[key] = value
-        self.d.move_to_end(key)
-        if len(self.d) > self.cap:
-            self.d.popitem(last=False)     # least recently used
+        self.cache[key] = value
+        self.cache.move_to_end(key)
+        if len(self.cache) > self.capacity:
+            self.cache.popitem(last=False)     # evict least recently used
 
 # --- 150
 def eval_rpn(tokens):
     stack = []
-    for t in tokens:
-        if t in "+-*/":
-            b, a = stack.pop(), stack.pop()
-            if t == "+": stack.append(a + b)
-            elif t == "-": stack.append(a - b)
-            elif t == "*": stack.append(a * b)
-            else: stack.append(int(a / b))   # truncate toward zero
+    for token in tokens:
+        if token in "+-*/":
+            right, left = stack.pop(), stack.pop()
+            if token == "+": stack.append(left + right)
+            elif token == "-": stack.append(left - right)
+            elif token == "*": stack.append(left * right)
+            else: stack.append(int(left / right))   # truncate toward zero
         else:
-            stack.append(int(t))
+            stack.append(int(token))
     return stack[0]
 
 # --- 152
 def max_product(nums):
-    cur_max = cur_min = best = nums[0]
-    for x in nums[1:]:
-        candidates = (x, cur_max * x, cur_min * x)
-        cur_max, cur_min = max(candidates), min(candidates)
-        best = max(best, cur_max)
+    current_max = current_min = best = nums[0]
+    for num in nums[1:]:
+        candidates = (num, current_max * num, current_min * num)
+        current_max, current_min = max(candidates), min(candidates)
+        best = max(best, current_max)
     return best
 
 # --- 155
 class MinStack:
     def __init__(self):
-        self.stack = []                    # (value, min so far)
+        self.stack = []                        # (value, minimum so far)
 
     def push(self, val):
-        low = min(val, self.stack[-1][1]) if self.stack else val
-        self.stack.append((val, low))
+        current_min = min(val, self.stack[-1][1]) if self.stack else val
+        self.stack.append((val, current_min))
 
     def pop(self):
         self.stack.pop()
@@ -682,153 +702,153 @@ class MinStack:
 
 # --- 162
 def find_peak_element(nums):
-    lo, hi = 0, len(nums) - 1
-    while lo < hi:
-        mid = (lo + hi) // 2
+    low, high = 0, len(nums) - 1
+    while low < high:
+        mid = (low + high) // 2
         if nums[mid] < nums[mid + 1]:
-            lo = mid + 1               # a peak is to the right
+            low = mid + 1                  # uphill to the right: a peak is there
         else:
-            hi = mid
-    return lo
+            high = mid
+    return low
 
 # --- 167
 def two_sum_sorted(numbers, target):
-    l, r = 0, len(numbers) - 1
-    while l < r:
-        s = numbers[l] + numbers[r]
-        if s == target:
-            return [l + 1, r + 1]      # 1-indexed
-        if s < target:
-            l += 1
+    left, right = 0, len(numbers) - 1
+    while left < right:
+        total = numbers[left] + numbers[right]
+        if total == target:
+            return [left + 1, right + 1]   # 1-indexed
+        if total < target:
+            left += 1
         else:
-            r -= 1
+            right -= 1
 
 # --- 169
 def majority_element(nums):
-    candidate, count = None, 0
-    for x in nums:
-        if count == 0:
-            candidate = x
-        count += 1 if x == candidate else -1
+    candidate, votes = None, 0
+    for num in nums:
+        if votes == 0:
+            candidate = num
+        votes += 1 if num == candidate else -1
     return candidate
 
 # --- 189
 def rotate_array(nums, k):
     k %= len(nums)
-    def rev(i, j):
-        while i < j:
-            nums[i], nums[j] = nums[j], nums[i]
-            i, j = i + 1, j - 1
-    rev(0, len(nums) - 1)
-    rev(0, k - 1)
-    rev(k, len(nums) - 1)
+    def reverse_part(start, end):
+        while start < end:
+            nums[start], nums[end] = nums[end], nums[start]
+            start, end = start + 1, end - 1
+    reverse_part(0, len(nums) - 1)         # reverse everything
+    reverse_part(0, k - 1)                 # then the first k
+    reverse_part(k, len(nums) - 1)         # then the rest
 
 # --- 198
 def rob(nums):
-    prev2 = prev1 = 0
-    for x in nums:
-        prev2, prev1 = prev1, max(prev1, prev2 + x)
-    return prev1
+    best_two_back = best_one_back = 0
+    for money in nums:
+        best_two_back, best_one_back = best_one_back, max(best_one_back, best_two_back + money)
+    return best_one_back
 
 # --- 199
 def right_side_view(root):
-    res, q = [], deque([root] if root else [])
-    while q:
-        res.append(q[-1].val)          # last node of this level
-        for _ in range(len(q)):
-            node = q.popleft()
-            if node.left: q.append(node.left)
-            if node.right: q.append(node.right)
-    return res
+    view, queue = [], deque([root] if root else [])
+    while queue:
+        view.append(queue[-1].val)         # last node on this level
+        for _ in range(len(queue)):
+            node = queue.popleft()
+            if node.left: queue.append(node.left)
+            if node.right: queue.append(node.right)
+    return view
 
 # --- 200
 def num_islands(grid):
-    R, C = len(grid), len(grid[0])
-    def dfs(r, c):
-        if r < 0 or c < 0 or r >= R or c >= C or grid[r][c] != "1":
+    rows, cols = len(grid), len(grid[0])
+    def sink(row, col):                    # flood one island
+        if row < 0 or col < 0 or row >= rows or col >= cols or grid[row][col] != "1":
             return
-        grid[r][c] = "0"               # mark visited
-        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            dfs(r + dr, c + dc)
-    count = 0
-    for r in range(R):
-        for c in range(C):
-            if grid[r][c] == "1":
-                count += 1
-                dfs(r, c)
-    return count
+        grid[row][col] = "0"               # mark visited
+        sink(row + 1, col); sink(row - 1, col)
+        sink(row, col + 1); sink(row, col - 1)
+    islands = 0
+    for row in range(rows):
+        for col in range(cols):
+            if grid[row][col] == "1":
+                islands += 1
+                sink(row, col)
+    return islands
 
 # --- 206
 def reverse_list(head):
-    prev, cur = None, head
-    while cur:
-        nxt = cur.next                 # save
-        cur.next = prev                # flip
-        prev, cur = cur, nxt           # move
+    prev, current = None, head
+    while current:
+        next_node = current.next           # save
+        current.next = prev                # flip
+        prev, current = current, next_node # move
     return prev
 
 # --- 207
-def can_finish(num_courses, prerequisites):
-    graph, indeg = defaultdict(list), [0] * num_courses
-    for a, b in prerequisites:         # b before a
-        graph[b].append(a)
-        indeg[a] += 1
-    q = deque(i for i in range(num_courses) if indeg[i] == 0)
-    done = 0
-    while q:
-        node = q.popleft()
-        done += 1
-        for nxt in graph[node]:
-            indeg[nxt] -= 1
-            if indeg[nxt] == 0:
-                q.append(nxt)
-    return done == num_courses
+def can_finish(numCourses, prerequisites):
+    unlocks, waiting_on = defaultdict(list), [0] * numCourses
+    for course, prereq in prerequisites:   # prereq comes before course
+        unlocks[prereq].append(course)
+        waiting_on[course] += 1
+    ready = deque(c for c in range(numCourses) if waiting_on[c] == 0)
+    taken = 0
+    while ready:
+        course = ready.popleft()
+        taken += 1
+        for next_course in unlocks[course]:
+            waiting_on[next_course] -= 1
+            if waiting_on[next_course] == 0:
+                ready.append(next_course)
+    return taken == numCourses
 
 # --- 209
 def min_sub_array_len(target, nums):
-    left = total = 0
-    best = inf
-    for right, x in enumerate(nums):
-        total += x
-        while total >= target:
-            best = min(best, right - left + 1)
-            total -= nums[left]
-            left += 1
-    return 0 if best == inf else best
+    window_start = window_sum = 0
+    shortest = inf
+    for window_end, num in enumerate(nums):
+        window_sum += num
+        while window_sum >= target:
+            shortest = min(shortest, window_end - window_start + 1)
+            window_sum -= nums[window_start]
+            window_start += 1
+    return 0 if shortest == inf else shortest
 
 # --- 210
-def find_order(num_courses, prerequisites):
-    graph, indeg = defaultdict(list), [0] * num_courses
-    for a, b in prerequisites:
-        graph[b].append(a)
-        indeg[a] += 1
-    q = deque(i for i in range(num_courses) if indeg[i] == 0)
+def find_order(numCourses, prerequisites):
+    unlocks, waiting_on = defaultdict(list), [0] * numCourses
+    for course, prereq in prerequisites:
+        unlocks[prereq].append(course)
+        waiting_on[course] += 1
+    ready = deque(c for c in range(numCourses) if waiting_on[c] == 0)
     order = []
-    while q:
-        node = q.popleft()
-        order.append(node)
-        for nxt in graph[node]:
-            indeg[nxt] -= 1
-            if indeg[nxt] == 0:
-                q.append(nxt)
-    return order if len(order) == num_courses else []
+    while ready:
+        course = ready.popleft()
+        order.append(course)
+        for next_course in unlocks[course]:
+            waiting_on[next_course] -= 1
+            if waiting_on[next_course] == 0:
+                ready.append(next_course)
+    return order if len(order) == numCourses else []
 
 # --- 215
 def find_kth_largest(nums, k):
-    heap = []
-    for x in nums:
-        heapq.heappush(heap, x)
-        if len(heap) > k:
-            heapq.heappop(heap)        # drop the smallest
-    return heap[0]
+    top_k = []                             # min-heap of the k largest
+    for num in nums:
+        heapq.heappush(top_k, num)
+        if len(top_k) > k:
+            heapq.heappop(top_k)           # drop the smallest
+    return top_k[0]
 
 # --- 217
 def contains_duplicate(nums):
     seen = set()
-    for x in nums:
-        if x in seen:
+    for num in nums:
+        if num in seen:
             return True
-        seen.add(x)
+        seen.add(num)
     return False
 
 # --- 226
@@ -839,52 +859,51 @@ def invert_tree(root):
 
 # --- 227
 def calculate(s):
-    stack, num, op = [], 0, "+"
-    for i, ch in enumerate(s):
-        if ch.isdigit():
-            num = num * 10 + int(ch)
-        if ch in "+-*/" or i == len(s) - 1:
-            if op == "+": stack.append(num)
-            elif op == "-": stack.append(-num)
-            elif op == "*": stack.append(stack.pop() * num)
-            else: stack.append(int(stack.pop() / num))
-            op, num = ch, 0
+    stack, number, last_operator = [], 0, "+"
+    for index, char in enumerate(s):
+        if char.isdigit():
+            number = number * 10 + int(char)
+        if char in "+-*/" or index == len(s) - 1:
+            if last_operator == "+": stack.append(number)
+            elif last_operator == "-": stack.append(-number)
+            elif last_operator == "*": stack.append(stack.pop() * number)
+            else: stack.append(int(stack.pop() / number))
+            last_operator, number = char, 0
     return sum(stack)
 
 # --- 238
 def product_except_self(nums):
-    n = len(nums)
-    answer = [1] * n
-    left = 1
-    for i in range(n):                 # products to the left
-        answer[i] = left
-        left *= nums[i]
-    right = 1
-    for i in range(n - 1, -1, -1):     # times products to the right
-        answer[i] *= right
-        right *= nums[i]
+    answer = [1] * len(nums)
+    product_left = 1
+    for index in range(len(nums)):         # everything to the left
+        answer[index] = product_left
+        product_left *= nums[index]
+    product_right = 1
+    for index in range(len(nums) - 1, -1, -1):   # times everything to the right
+        answer[index] *= product_right
+        product_right *= nums[index]
     return answer
 
 # --- 239
 def max_sliding_window(nums, k):
-    dq, res = deque(), []              # indexes, values decreasing
-    for i, x in enumerate(nums):
-        while dq and nums[dq[-1]] <= x:
-            dq.pop()                   # knock out smaller ones
-        dq.append(i)
-        if dq[0] <= i - k:
-            dq.popleft()               # front left the window
-        if i >= k - 1:
-            res.append(nums[dq[0]])
-    return res
+    candidates, maxes = deque(), []        # indexes, values decreasing
+    for index, num in enumerate(nums):
+        while candidates and nums[candidates[-1]] <= num:
+            candidates.pop()               # knock out smaller ones
+        candidates.append(index)
+        if candidates[0] <= index - k:
+            candidates.popleft()           # front left the window
+        if index >= k - 1:
+            maxes.append(nums[candidates[0]])
+    return maxes
 
 # --- 242
 def is_anagram(s, t):
-    return Counter(s) == Counter(t)
+    return Counter(s) == Counter(t)        # same letters, same counts
 
 # --- 283
 def move_zeroes(nums):
-    write = 0
+    write = 0                              # where the next non-zero goes
     for read in range(len(nums)):
         if nums[read] != 0:
             nums[write], nums[read] = nums[read], nums[write]
@@ -893,11 +912,11 @@ def move_zeroes(nums):
 # --- 287
 def find_duplicate(nums):
     slow = fast = nums[0]
-    while True:                        # phase 1: meet inside the cycle
+    while True:                            # phase 1: meet inside the cycle
         slow, fast = nums[slow], nums[nums[fast]]
         if slow == fast:
             break
-    slow = nums[0]                     # phase 2: find the cycle start
+    slow = nums[0]                         # phase 2: find the cycle start
     while slow != fast:
         slow, fast = nums[slow], nums[fast]
     return slow
@@ -905,268 +924,273 @@ def find_duplicate(nums):
 # --- 295
 class MedianFinder:
     def __init__(self):
-        self.low = []                      # max-heap (negated values)
-        self.high = []                     # min-heap
+        self.lower_half = []                   # max-heap (values stored negated)
+        self.upper_half = []                   # min-heap
 
     def addNum(self, num):
-        heapq.heappush(self.low, -num)
-        heapq.heappush(self.high, -heapq.heappop(self.low))
-        if len(self.high) > len(self.low):
-            heapq.heappush(self.low, -heapq.heappop(self.high))
+        heapq.heappush(self.lower_half, -num)
+        heapq.heappush(self.upper_half, -heapq.heappop(self.lower_half))
+        if len(self.upper_half) > len(self.lower_half):
+            heapq.heappush(self.lower_half, -heapq.heappop(self.upper_half))
 
     def findMedian(self):
-        if len(self.low) > len(self.high):
-            return -self.low[0]
-        return (-self.low[0] + self.high[0]) / 2
+        if len(self.lower_half) > len(self.upper_half):
+            return -self.lower_half[0]
+        return (-self.lower_half[0] + self.upper_half[0]) / 2
 
 # --- 297
 class Codec:
     def serialize(self, root):
-        out = []
-        def dfs(node):
+        values = []
+        def preorder(node):
             if not node:
-                out.append("#")
+                values.append("#")
                 return
-            out.append(str(node.val))
-            dfs(node.left)
-            dfs(node.right)
-        dfs(root)
-        return ",".join(out)
+            values.append(str(node.val))
+            preorder(node.left)
+            preorder(node.right)
+        preorder(root)
+        return ",".join(values)
 
     def deserialize(self, data):
-        vals = iter(data.split(","))
+        values = iter(data.split(","))
         def build():
-            v = next(vals)
-            if v == "#":
+            value = next(values)
+            if value == "#":
                 return None
-            node = TreeNode(int(v))
+            node = TreeNode(int(value))
             node.left, node.right = build(), build()
             return node
         return build()
 
 # --- 300
 def length_of_lis(nums):
-    tails = []                         # tails[k] = smallest tail of length k+1
-    for x in nums:
-        i = bisect.bisect_left(tails, x)
-        if i == len(tails):
-            tails.append(x)
+    tails = []                             # tails[k] = smallest tail of length k+1
+    for num in nums:
+        position = bisect.bisect_left(tails, num)
+        if position == len(tails):
+            tails.append(num)
         else:
-            tails[i] = x
+            tails[position] = num
     return len(tails)
 
 # --- 322
 def coin_change(coins, amount):
-    dp = [0] + [inf] * amount
-    for a in range(1, amount + 1):
-        for c in coins:
-            if c <= a:
-                dp[a] = min(dp[a], dp[a - c] + 1)
-    return -1 if dp[amount] == inf else dp[amount]
+    fewest = [0] + [inf] * amount          # fewest[a] = coins needed for a
+    for target in range(1, amount + 1):
+        for coin in coins:
+            if coin <= target:
+                fewest[target] = min(fewest[target], fewest[target - coin] + 1)
+    return -1 if fewest[amount] == inf else fewest[amount]
 
 # --- 347
 def top_k_frequent(nums, k):
     count = Counter(nums)
-    buckets = [[] for _ in range(len(nums) + 1)]   # index = frequency
-    for x, c in count.items():
-        buckets[c].append(x)
-    res = []
-    for c in range(len(buckets) - 1, 0, -1):
-        for x in buckets[c]:
-            res.append(x)
-            if len(res) == k:
-                return res
+    by_frequency = [[] for _ in range(len(nums) + 1)]   # index = frequency
+    for num, freq in count.items():
+        by_frequency[freq].append(num)
+    result = []
+    for freq in range(len(by_frequency) - 1, 0, -1):
+        for num in by_frequency[freq]:
+            result.append(num)
+            if len(result) == k:
+                return result
 
 # --- 394
 def decode_string(s):
-    stack, cur, num = [], "", 0
-    for ch in s:
-        if ch.isdigit():
-            num = num * 10 + int(ch)
-        elif ch == "[":
-            stack.append((cur, num))
-            cur, num = "", 0
-        elif ch == "]":
-            prev, k = stack.pop()
-            cur = prev + cur * k
+    stack, current, repeat = [], "", 0
+    for char in s:
+        if char.isdigit():
+            repeat = repeat * 10 + int(char)
+        elif char == "[":
+            stack.append((current, repeat))
+            current, repeat = "", 0
+        elif char == "]":
+            before, times = stack.pop()
+            current = before + current * times
         else:
-            cur += ch
-    return cur
+            current += char
+    return current
 
 # --- 415
-def add_strings(a, b):
-    i, j, carry, digits = len(a) - 1, len(b) - 1, 0, []
-    while i >= 0 or j >= 0 or carry:
+def add_strings(num1, num2):
+    pos1, pos2 = len(num1) - 1, len(num2) - 1   # start at the last digits
+    carry, digits = 0, []
+    while pos1 >= 0 or pos2 >= 0 or carry:
         total = carry
-        if i >= 0: total += int(a[i]); i -= 1
-        if j >= 0: total += int(b[j]); j -= 1
-        carry, d = divmod(total, 10)
-        digits.append(str(d))
+        if pos1 >= 0: total += int(num1[pos1]); pos1 -= 1
+        if pos2 >= 0: total += int(num2[pos2]); pos2 -= 1
+        carry, digit = divmod(total, 10)
+        digits.append(str(digit))
     return "".join(reversed(digits))
 
 # --- 424
 def character_replacement(s, k):
     count = defaultdict(int)
-    left = most = best = 0
-    for right, ch in enumerate(s):
-        count[ch] += 1
-        most = max(most, count[ch])
-        while (right - left + 1) - most > k:   # too many to replace
-            count[s[left]] -= 1
-            left += 1
-        best = max(best, right - left + 1)
-    return best
+    window_start = most_common = longest = 0
+    for window_end, char in enumerate(s):
+        count[char] += 1
+        most_common = max(most_common, count[char])
+        window_len = window_end - window_start + 1
+        if window_len - most_common > k:   # too many to replace
+            count[s[window_start]] -= 1
+            window_start += 1
+        longest = max(longest, window_end - window_start + 1)
+    return longest
 
 # --- 496
 def next_greater_element(nums1, nums2):
-    nxt, stack = {}, []
-    for x in nums2:
-        while stack and stack[-1] < x:
-            nxt[stack.pop()] = x
-        stack.append(x)
-    return [nxt.get(x, -1) for x in nums1]
+    next_greater, waiting = {}, []         # waiting: values with no answer yet
+    for num in nums2:
+        while waiting and waiting[-1] < num:
+            next_greater[waiting.pop()] = num
+        waiting.append(num)
+    return [next_greater.get(num, -1) for num in nums1]
 
 # --- 523
 def check_subarray_sum(nums, k):
-    first = {0: -1}                    # remainder -> first index
-    prefix = 0
-    for i, x in enumerate(nums):
-        prefix = (prefix + x) % k
-        if prefix in first:
-            if i - first[prefix] >= 2:
+    first_index = {0: -1}                  # remainder -> first index seen
+    remainder = 0
+    for index, num in enumerate(nums):
+        remainder = (remainder + num) % k
+        if remainder in first_index:
+            if index - first_index[remainder] >= 2:
                 return True
         else:
-            first[prefix] = i
+            first_index[remainder] = index
     return False
 
 # --- 525
 def find_max_length(nums):
-    first = {0: -1}                    # balance -> first index
-    balance = best = 0
-    for i, x in enumerate(nums):
-        balance += 1 if x == 1 else -1
-        if balance in first:
-            best = max(best, i - first[balance])
+    first_index = {0: -1}                  # balance -> first index seen
+    balance = longest = 0
+    for index, num in enumerate(nums):
+        balance += 1 if num == 1 else -1
+        if balance in first_index:
+            longest = max(longest, index - first_index[balance])
         else:
-            first[balance] = i
-    return best
+            first_index[balance] = index
+    return longest
 
 # --- 543
 def diameter_of_binary_tree(root):
-    best = 0
+    longest_path = 0
     def height(node):
-        nonlocal best
+        nonlocal longest_path
         if not node:
             return 0
-        l, r = height(node.left), height(node.right)
-        best = max(best, l + r)        # path through this node
-        return 1 + max(l, r)
+        left_height, right_height = height(node.left), height(node.right)
+        longest_path = max(longest_path, left_height + right_height)
+        return 1 + max(left_height, right_height)
     height(root)
-    return best
+    return longest_path
 
 # --- 547
-def find_circle_num(is_connected):
-    n, seen = len(is_connected), set()
-    def dfs(i):
-        for j in range(n):
-            if is_connected[i][j] and j not in seen:
-                seen.add(j)
-                dfs(j)
+def find_circle_num(isConnected):
+    cities, visited = len(isConnected), set()
+    def visit(city):
+        for neighbor in range(cities):
+            if isConnected[city][neighbor] and neighbor not in visited:
+                visited.add(neighbor)
+                visit(neighbor)
     provinces = 0
-    for i in range(n):
-        if i not in seen:
-            seen.add(i)
-            dfs(i)
+    for city in range(cities):
+        if city not in visited:
+            visited.add(city)
+            visit(city)
             provinces += 1
     return provinces
 
 # --- 560
 def subarray_sum(nums, k):
-    seen = {0: 1}                      # prefix sum -> times seen
-    prefix = count = 0
-    for x in nums:
-        prefix += x
-        count += seen.get(prefix - k, 0)
-        seen[prefix] = seen.get(prefix, 0) + 1
+    times_seen = {0: 1}                    # prefix sum -> how often
+    prefix_sum = count = 0
+    for num in nums:
+        prefix_sum += num
+        count += times_seen.get(prefix_sum - k, 0)
+        times_seen[prefix_sum] = times_seen.get(prefix_sum, 0) + 1
     return count
 
 # --- 605
 def can_place_flowers(flowerbed, n):
-    bed = [0] + flowerbed + [0]        # edges count as empty
-    for i in range(1, len(bed) - 1):
-        if bed[i - 1] == bed[i] == bed[i + 1] == 0:
-            bed[i] = 1
+    bed = [0] + flowerbed + [0]            # edges count as empty
+    for spot in range(1, len(bed) - 1):
+        if bed[spot - 1] == bed[spot] == bed[spot + 1] == 0:
+            bed[spot] = 1
             n -= 1
     return n <= 0
 
 # --- 621
 def least_interval(tasks, n):
     counts = Counter(tasks).values()
-    most = max(counts)
-    tied = sum(1 for c in counts if c == most)
-    return max(len(tasks), (most - 1) * (n + 1) + tied)
+    max_count = max(counts)
+    tied_for_max = sum(1 for c in counts if c == max_count)
+    frame = (max_count - 1) * (n + 1) + tied_for_max
+    return max(len(tasks), frame)
 
 # --- 658
 def find_closest_elements(arr, k, x):
-    lo, hi = 0, len(arr) - k           # search the window's start
-    while lo < hi:
-        mid = (lo + hi) // 2
+    low, high = 0, len(arr) - k            # search the window's start
+    while low < high:
+        mid = (low + high) // 2
         if x - arr[mid] > arr[mid + k] - x:
-            lo = mid + 1
+            low = mid + 1                  # window should move right
         else:
-            hi = mid
-    return arr[lo:lo + k]
+            high = mid
+    return arr[low:low + k]
 
 # --- 704
 def search(nums, target):
-    lo, hi = 0, len(nums) - 1
-    while lo <= hi:
-        mid = (lo + hi) // 2
+    low, high = 0, len(nums) - 1
+    while low <= high:
+        mid = (low + high) // 2
         if nums[mid] == target:
             return mid
         if nums[mid] < target:
-            lo = mid + 1
+            low = mid + 1
         else:
-            hi = mid - 1
+            high = mid - 1
     return -1
 
 # --- 735
 def asteroid_collision(asteroids):
-    stack = []
-    for a in asteroids:
+    survivors = []
+    for asteroid in asteroids:
         alive = True
-        while alive and a < 0 and stack and stack[-1] > 0:
-            if stack[-1] < -a:
-                stack.pop()            # top explodes, keep checking
-            elif stack[-1] == -a:
-                stack.pop()            # both explode
+        while alive and asteroid < 0 and survivors and survivors[-1] > 0:
+            if survivors[-1] < -asteroid:
+                survivors.pop()            # top explodes, keep checking
+            elif survivors[-1] == -asteroid:
+                survivors.pop()            # both explode
                 alive = False
             else:
-                alive = False          # incoming explodes
+                alive = False              # incoming explodes
         if alive:
-            stack.append(a)
-    return stack
+            survivors.append(asteroid)
+    return survivors
 
 # --- 739
-def daily_temperatures(temps):
-    ans, stack = [0] * len(temps), []  # stack of indexes
-    for i, t in enumerate(temps):
-        while stack and temps[stack[-1]] < t:
-            j = stack.pop()
-            ans[j] = i - j
-        stack.append(i)
-    return ans
+def daily_temperatures(temperatures):
+    wait = [0] * len(temperatures)
+    waiting_days = []                      # indexes still waiting for warmth
+    for today, temp in enumerate(temperatures):
+        while waiting_days and temperatures[waiting_days[-1]] < temp:
+            colder_day = waiting_days.pop()
+            wait[colder_day] = today - colder_day
+        waiting_days.append(today)
+    return wait
 
 # --- 875
 def min_eating_speed(piles, h):
-    lo, hi = 1, max(piles)
-    while lo < hi:
-        mid = (lo + hi) // 2
-        if sum(ceil(p / mid) for p in piles) <= h:
-            hi = mid                   # fast enough: try slower
+    slowest, fastest = 1, max(piles)
+    while slowest < fastest:
+        speed = (slowest + fastest) // 2
+        hours = sum(ceil(pile / speed) for pile in piles)
+        if hours <= h:
+            fastest = speed                # fast enough: try slower
         else:
-            lo = mid + 1
-    return lo
+            slowest = speed + 1
+    return slowest
 
 # --- 876
 def middle_node(head):
@@ -1177,122 +1201,125 @@ def middle_node(head):
 
 # --- 977
 def sorted_squares(nums):
-    res = [0] * len(nums)
-    l, r = 0, len(nums) - 1
-    for k in range(len(nums) - 1, -1, -1):     # fill from the back
-        if abs(nums[l]) > abs(nums[r]):
-            res[k] = nums[l] ** 2; l += 1
+    result = [0] * len(nums)
+    left, right = 0, len(nums) - 1
+    for write in range(len(nums) - 1, -1, -1):   # fill from the back
+        if abs(nums[left]) > abs(nums[right]):
+            result[write] = nums[left] ** 2; left += 1
         else:
-            res[k] = nums[r] ** 2; r -= 1
-    return res
+            result[write] = nums[right] ** 2; right -= 1
+    return result
 
 # --- 986
-def interval_intersection(a, b):
-    i = j = 0
-    res = []
-    while i < len(a) and j < len(b):
-        lo = max(a[i][0], b[j][0])
-        hi = min(a[i][1], b[j][1])
-        if lo <= hi:
-            res.append([lo, hi])
-        if a[i][1] < b[j][1]:          # advance whichever ends first
-            i += 1
+def interval_intersection(firstList, secondList):
+    a = b = 0                              # current interval in each list
+    overlaps = []
+    while a < len(firstList) and b < len(secondList):
+        start = max(firstList[a][0], secondList[b][0])
+        end = min(firstList[a][1], secondList[b][1])
+        if start <= end:
+            overlaps.append([start, end])
+        if firstList[a][1] < secondList[b][1]:     # advance whichever ends first
+            a += 1
         else:
-            j += 1
-    return res
+            b += 1
+    return overlaps
 
 # --- 987
 def vertical_traversal(root):
-    nodes = []                         # (col, row, val)
-    def dfs(node, row, col):
+    nodes = []                             # (column, row, value)
+    def dfs(node, row, column):
         if node:
-            nodes.append((col, row, node.val))
-            dfs(node.left, row + 1, col - 1)
-            dfs(node.right, row + 1, col + 1)
+            nodes.append((column, row, node.val))
+            dfs(node.left, row + 1, column - 1)
+            dfs(node.right, row + 1, column + 1)
     dfs(root, 0, 0)
     nodes.sort()
-    cols = defaultdict(list)
-    for col, _, val in nodes:
-        cols[col].append(val)
-    return [cols[c] for c in sorted(cols)]
+    by_column = defaultdict(list)
+    for column, _, value in nodes:
+        by_column[column].append(value)
+    return [by_column[c] for c in sorted(by_column)]
 
 # --- 994
 def oranges_rotting(grid):
-    R, C = len(grid), len(grid[0])
-    q = deque((r, c) for r in range(R) for c in range(C) if grid[r][c] == 2)
+    rows, cols = len(grid), len(grid[0])
+    rotten = deque((row, col) for row in range(rows) for col in range(cols) if grid[row][col] == 2)
     fresh = sum(row.count(1) for row in grid)
     minutes = 0
-    while q and fresh:
-        for _ in range(len(q)):        # one level = one minute
-            r, c = q.popleft()
-            for nr, nc in ((r+1, c), (r-1, c), (r, c+1), (r, c-1)):
-                if 0 <= nr < R and 0 <= nc < C and grid[nr][nc] == 1:
-                    grid[nr][nc] = 2
+    while rotten and fresh:
+        for _ in range(len(rotten)):       # one level = one minute
+            row, col = rotten.popleft()
+            for next_row, next_col in ((row + 1, col), (row - 1, col), (row, col + 1), (row, col - 1)):
+                if 0 <= next_row < rows and 0 <= next_col < cols and grid[next_row][next_col] == 1:
+                    grid[next_row][next_col] = 2
                     fresh -= 1
-                    q.append((nr, nc))
+                    rotten.append((next_row, next_col))
         minutes += 1
     return -1 if fresh else minutes
 
 # --- 1004
 def longest_ones(nums, k):
-    left = zeros = best = 0
-    for right, x in enumerate(nums):
-        zeros += x == 0
-        while zeros > k:
-            zeros -= nums[left] == 0
-            left += 1
-        best = max(best, right - left + 1)
-    return best
+    window_start = zeros_in_window = longest = 0
+    for window_end, num in enumerate(nums):
+        if num == 0:
+            zeros_in_window += 1
+        while zeros_in_window > k:
+            if nums[window_start] == 0:
+                zeros_in_window -= 1
+            window_start += 1
+        longest = max(longest, window_end - window_start + 1)
+    return longest
 
 # --- 1091
 def shortest_path_binary_matrix(grid):
-    n = len(grid)
-    if grid[0][0] or grid[n - 1][n - 1]:
+    size = len(grid)
+    if grid[0][0] or grid[size - 1][size - 1]:
         return -1
-    q, grid[0][0] = deque([(0, 0, 1)]), 1   # (row, col, path length)
-    while q:
-        r, c, d = q.popleft()
-        if (r, c) == (n - 1, n - 1):
-            return d
-        for dr in (-1, 0, 1):
-            for dc in (-1, 0, 1):
-                nr, nc = r + dr, c + dc
-                if 0 <= nr < n and 0 <= nc < n and grid[nr][nc] == 0:
-                    grid[nr][nc] = 1   # mark visited
-                    q.append((nr, nc, d + 1))
+    queue = deque([(0, 0, 1)])             # (row, col, path length)
+    grid[0][0] = 1                         # mark visited
+    while queue:
+        row, col, length = queue.popleft()
+        if (row, col) == (size - 1, size - 1):
+            return length
+        for row_step in (-1, 0, 1):
+            for col_step in (-1, 0, 1):
+                next_row, next_col = row + row_step, col + col_step
+                if 0 <= next_row < size and 0 <= next_col < size and grid[next_row][next_col] == 0:
+                    grid[next_row][next_col] = 1
+                    queue.append((next_row, next_col, length + 1))
     return -1
 
 # --- 1143
-def longest_common_subsequence(a, b):
-    m, n = len(a), len(b)
-    dp = [[0] * (n + 1) for _ in range(m + 1)]
-    for i in range(1, m + 1):
-        for j in range(1, n + 1):
-            if a[i - 1] == b[j - 1]:
-                dp[i][j] = dp[i - 1][j - 1] + 1
+def longest_common_subsequence(text1, text2):
+    rows, cols = len(text1), len(text2)
+    lcs = [[0] * (cols + 1) for _ in range(rows + 1)]
+    for i in range(1, rows + 1):
+        for j in range(1, cols + 1):
+            if text1[i - 1] == text2[j - 1]:
+                lcs[i][j] = lcs[i - 1][j - 1] + 1
             else:
-                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
-    return dp[m][n]
+                lcs[i][j] = max(lcs[i - 1][j], lcs[i][j - 1])
+    return lcs[rows][cols]
 
 # --- 1249
 def min_remove_to_make_valid(s):
-    stack, remove = [], set()
-    for i, ch in enumerate(s):
-        if ch == "(":
-            stack.append(i)
-        elif ch == ")":
-            if stack:
-                stack.pop()
+    open_positions, to_remove = [], set()
+    for index, char in enumerate(s):
+        if char == "(":
+            open_positions.append(index)
+        elif char == ")":
+            if open_positions:
+                open_positions.pop()       # matched
             else:
-                remove.add(i)
-    remove |= set(stack)
-    return "".join(c for i, c in enumerate(s) if i not in remove)
+                to_remove.add(index)       # nothing to match
+    to_remove |= set(open_positions)       # opens never closed
+    return "".join(char for index, char in enumerate(s) if index not in to_remove)
 
 # --- 1762
 def find_buildings(heights):
-    res, tallest = [], 0
-    for i in range(len(heights) - 1, -1, -1):
-        if heights[i] > tallest:
-            res.append(i)
-            tallest = heights[i]
-    return res[::-1]
+    with_view, tallest_to_right = [], 0
+    for index in range(len(heights) - 1, -1, -1):
+        if heights[index] > tallest_to_right:
+            with_view.append(index)
+            tallest_to_right = heights[index]
+    return with_view[::-1]

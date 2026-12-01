@@ -31,12 +31,12 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>Sum of a stretch = difference of two running totals. Store how often each total has appeared (start with <code>{0: 1}</code> for "nothing taken yet"), so each lookup is O(1). Works with negative numbers, where a sliding window wouldn't.</p></div>
     <div class="card"><h3>When to reach for it</h3><p>"Count subarrays with sum / balance X." Contiguous Array (525) turns 0s into −1 and looks for total 0. Subarray Sums Divisible by K (974) stores <code>total % k</code> instead of the total.</p></div>
-    <div class="card"><h3>Python</h3><pre>seen = {0: 1}
-total = count = 0
-for x in nums:
-    total += x
-    count += seen.get(total - k, 0)
-    seen[total] = seen.get(total, 0) + 1
+    <div class="card"><h3>Python</h3><pre>times_seen = {0: 1}                # running total -&gt; how often
+running_total = count = 0
+for num in nums:
+    running_total += num
+    count += times_seen.get(running_total - k, 0)
+    times_seen[running_total] = times_seen.get(running_total, 0) + 1
 return count</pre></div>
   </div>
 </div>

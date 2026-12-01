@@ -34,11 +34,11 @@
     <div class="card"><h3>When to reach for it</h3><p>Fast/slow pointers find the middle (Reorder List, 143) and cycles (Linked List Cycle II, 142). A dummy head also simplifies Add Two Numbers (2) and Merge k Sorted Lists (23).</p></div>
     <div class="card"><h3>Python</h3><pre>dummy = ListNode(0, head)
 slow = fast = dummy
-for _ in range(n + 1):
+for _ in range(n + 1):             # fast gets an n+1 head start
     fast = fast.next
 while fast:
     slow, fast = slow.next, fast.next
-slow.next = slow.next.next
+slow.next = slow.next.next         # skip the target node
 return dummy.next</pre></div>
   </div>
 </div>

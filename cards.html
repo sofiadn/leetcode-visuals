@@ -100,7 +100,7 @@
 <script>
 (() => {
   const {patterns, problems} = window.CARDS;
-  const CODE = window.CARD_CODE || {}, APPROACH = window.CARD_APPROACH || {};
+  const CODE = window.CARD_CODE || {}, APPROACH = window.CARD_APPROACH || {}, PCODE = window.PATTERN_CODE || {};
   const hl = window.highlightPython || (s => s);
   // problems that have a step-by-step visual on this site
   const VISUAL = {1: "two-sum.html", 3: "longest-substring.html", 11: "two-pointers.html", 15: "three-sum.html", 19: "linked-list.html",
@@ -137,7 +137,7 @@
           <div class="label">Use when</div><div class="callout">${esc(c.use)}</div>
           <div class="label">Problems on your list</div><div class="pchips">${chips(c.problems)}</div></div>`,
         `${strip}<div class="body"><div class="backtitle">${esc(c.title)}</div>
-          <pre class="code">${hl(c.code)}</pre>
+          <pre class="code">${hl(PCODE[c.title] || c.code)}</pre>
           <p class="remember"><b>Remember:</b> ${esc(c.remember)}</p></div>`, c.color];
     }
     const v = VISUAL[c.num], code = CODE[c.num];

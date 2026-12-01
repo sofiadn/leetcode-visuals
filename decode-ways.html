@@ -32,13 +32,13 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>It's Climbing Stairs (70) with conditions: step 1 if the digit isn't 0, step 2 if the pair is 10–26. <code>ways[0] = 1</code> (empty string, one way). Keep just the last two values: O(n) time, O(1) space.</p></div>
     <div class="card"><h3>When to reach for it</h3><p>"Count the ways to split / climb / build." Climbing Stairs (70), House Robber II (213), Perfect Squares (279) and Integer Break (343) all fill a 1D table from smaller answers.</p></div>
-    <div class="card"><h3>Python</h3><pre>prev2, prev1 = 1, 1      # ways[i-2], ways[i-1]
+    <div class="card"><h3>Python</h3><pre>ways_two_back, ways_one_back = 1, 1     # ways[i-2], ways[i-1]
 for i in range(len(s)):
-    cur = prev1 if s[i] != "0" else 0
-    if i and 10 &lt;= int(s[i-1:i+1]) &lt;= 26:
-        cur += prev2
-    prev2, prev1 = prev1, cur
-return prev1</pre></div>
+    ways_here = ways_one_back if s[i] != "0" else 0
+    if i &gt; 0 and 10 &lt;= int(s[i - 1:i + 1]) &lt;= 26:
+        ways_here += ways_two_back
+    ways_two_back, ways_one_back = ways_one_back, ways_here
+return ways_one_back</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>

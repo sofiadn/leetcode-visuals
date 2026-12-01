@@ -36,14 +36,14 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>Keep the days that are still waiting on a stack. A new day pops every colder day off the top, and each popped day's wait is just <code>today − that day</code>. Each day is pushed and popped once: O(n).</p></div>
     <div class="card"><h3>When to reach for it</h3><p>"Next greater / smaller" or matching pairs. Evaluate RPN (150) and Basic Calculator II (227) stack operands, Decode String (394) stacks partial strings, Longest Valid Parentheses (32) stacks indexes.</p></div>
-    <div class="card"><h3>Python</h3><pre>ans = [0] * len(t)
-stack = []          # indexes
-for i, temp in enumerate(t):
-    while stack and t[stack[-1]] &lt; temp:
-        j = stack.pop()
-        ans[j] = i - j
-    stack.append(i)
-return ans</pre></div>
+    <div class="card"><h3>Python</h3><pre>wait = [0] * len(temps)
+waiting_days = []                  # indexes still waiting
+for today, temp in enumerate(temps):
+    while waiting_days and temps[waiting_days[-1]] &lt; temp:
+        colder_day = waiting_days.pop()
+        wait[colder_day] = today - colder_day
+    waiting_days.append(today)
+return wait</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>

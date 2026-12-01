@@ -32,16 +32,16 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>BFS with a queue. Before each floor, read <code>len(queue)</code>: that many nodes belong to this floor, and everything added during the loop belongs to the next one. Every node goes in and out once: O(n).</p></div>
     <div class="card"><h3>When to reach for it</h3><p>Right Side View (199) keeps the last node of each floor. Vertical Order (987) and Serialize (297) also walk level by level. Validate BST (98) and Path Sum II (113) use DFS instead.</p></div>
-    <div class="card"><h3>Python</h3><pre>res, q = [], deque([root])
-while q:
+    <div class="card"><h3>Python</h3><pre>levels, queue = [], deque([root])
+while queue:
     level = []
-    for _ in range(len(q)):
-        node = q.popleft()
+    for _ in range(len(queue)):    # exactly this floor's nodes
+        node = queue.popleft()
         level.append(node.val)
-        if node.left:  q.append(node.left)
-        if node.right: q.append(node.right)
-    res.append(level)
-return res</pre></div>
+        if node.left:  queue.append(node.left)
+        if node.right: queue.append(node.right)
+    levels.append(level)
+return levels</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>

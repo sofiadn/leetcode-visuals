@@ -32,12 +32,12 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>Turn "find a pair" into "look up one value". The map holds everything seen so far, so each lookup is O(1) and the whole scan is O(n), instead of checking all n²/2 pairs.</p></div>
     <div class="card"><h3>When to reach for it</h3><p>"Have I seen X before?" Contains Duplicate (217, II 219), Valid Anagram (242), Unique Number of Occurrences (1207) and First Unique Character (387) are all one pass with a set or a counter.</p></div>
-    <div class="card"><h3>Python</h3><pre>seen = {}  # value -> index
-for i, x in enumerate(nums):
-    need = target - x
-    if need in seen:
-        return [seen[need], i]
-    seen[x] = i</pre></div>
+    <div class="card"><h3>Python</h3><pre>index_of = {}                      # value -&gt; index
+for index, num in enumerate(nums):
+    partner = target - num
+    if partner in index_of:
+        return [index_of[partner], index]
+    index_of[num] = index</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>

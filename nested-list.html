@@ -41,15 +41,15 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>Pass the depth down as a parameter: <code>dfs(list, depth)</code>. Integers are leaves and contribute <code>x × depth</code>. Lists are inner nodes, so recurse with <code>depth + 1</code>. Every element is visited once: O(total elements).</p></div>
     <div class="card"><h3>When to reach for it</h3><p>Any "carry something down the tree" problem. Sum Root to Leaf Numbers (129) carries the number so far, Diameter (543) returns heights back up, and Symmetric / Same Tree (101, 100) recurse on two trees at once.</p></div>
-    <div class="card"><h3>Python</h3><pre>def dfs(items, depth):
+    <div class="card"><h3>Python</h3><pre>def weighted_sum(items, depth):
     total = 0
-    for x in items:
-        if x.isInteger():
-            total += x.getInteger() * depth
+    for item in items:
+        if item.isInteger():
+            total += item.getInteger() * depth
         else:
-            total += dfs(x.getList(), depth + 1)
+            total += weighted_sum(item.getList(), depth + 1)
     return total
-return dfs(nestedList, 1)</pre></div>
+return weighted_sum(nestedList, 1)</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>

@@ -32,10 +32,10 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>Define <code>best[i]</code> = most loot from houses 0..i. Then <code>best[i] = max(best[i−1], best[i−2] + money[i])</code>. Each cell needs only earlier cells, so fill left to right: O(n), and O(1) space if you keep just two numbers.</p></div>
     <div class="card"><h3>When to reach for it</h3><p>"Best / count over choices" with overlapping subproblems. Coin Change (322) and LIS (300) are 1D tables. LCS (1143) and Edit Distance (72) are 2D grids. Burst Balloons (312) is interval DP.</p></div>
-    <div class="card"><h3>Python</h3><pre>prev2 = prev1 = 0
-for x in money:
-    prev2, prev1 = prev1, max(prev1, prev2 + x)
-return prev1</pre></div>
+    <div class="card"><h3>Python</h3><pre>best_two_back = best_one_back = 0
+for money in houses:
+    best_two_back, best_one_back = best_one_back, max(best_one_back, best_two_back + money)
+return best_one_back</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>

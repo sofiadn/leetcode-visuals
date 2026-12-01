@@ -33,13 +33,13 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>Grow on the right, shrink on the left only when the window breaks the rule. Watch out: a letter seen <i>before</i> the left edge (a stale entry) doesn't count, hence <code>last[ch] &gt;= left</code>. Each edge only moves forward: O(n).</p></div>
     <div class="card"><h3>When to reach for it</h3><p>"Longest / shortest stretch such that…" Max Consecutive Ones III (1004), Fruit Into Baskets (904), Longest Repeating Character Replacement (424), Permutation in String (567) and Minimum Size Subarray Sum (209) are all on the Meta list.</p></div>
-    <div class="card"><h3>Python</h3><pre>last, left, best = {}, 0, 0
-for right, ch in enumerate(s):
-    if ch in last and last[ch] &gt;= left:
-        left = last[ch] + 1
-    last[ch] = right
-    best = max(best, right - left + 1)
-return best</pre></div>
+    <div class="card"><h3>Python</h3><pre>last_seen, window_start, longest = {}, 0, 0
+for window_end, char in enumerate(s):
+    if char in last_seen and last_seen[char] &gt;= window_start:
+        window_start = last_seen[char] + 1   # jump past the repeat
+    last_seen[char] = window_end
+    longest = max(longest, window_end - window_start + 1)
+return longest</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>

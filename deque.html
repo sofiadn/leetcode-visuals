@@ -82,12 +82,12 @@
   <div class="cards">
     <div class="card"><h3>Knock out from the back</h3><p>When a new marcher arrives, anyone at the back who is no taller is knocked out: they're shorter <i>and</i> will leave the window first, so they can never be the tallest. That keeps the line sorted tallest → shortest.</p></div>
     <div class="card"><h3>Expire from the front</h3><p>The front is always the tallest candidate. If the front person has already walked out of the window, remove them. Each marcher joins once and leaves once, so the total is O(n).</p></div>
-    <div class="card"><h3>Python</h3><pre>while line and nums[line[-1]] &lt;= x:
-    line.pop()
-line.append(i)
-if line[0] &lt;= i - k:
-    line.popleft()
-res.append(nums[line[0]])</pre></div>
+    <div class="card"><h3>Python</h3><pre>while line and nums[line[-1]] &lt;= num:
+    line.pop()                     # knock out from the back
+line.append(index)
+if line[0] &lt;= index - k:
+    line.popleft()                 # front left the window
+maxes.append(nums[line[0]])</pre></div>
   </div>
 </div>
 

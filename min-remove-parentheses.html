@@ -33,16 +33,16 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>Store <b>indexes</b> on the stack, not characters, so you know exactly which "(" to delete at the end. Every unmatched bracket must go and every matched one stays, so this is the minimum. O(n).</p></div>
     <div class="card"><h3>When to reach for it</h3><p>Valid Parentheses (20, Meta #2) is the same scan with a yes/no answer. Minimum Add (921), Max Nesting Depth (1614) and Remove Outermost (1021) just keep a counter. Longest Valid Parentheses (32) stacks indexes too.</p></div>
-    <div class="card"><h3>Python</h3><pre>stack, remove = [], set()
-for i, ch in enumerate(s):
-    if ch == "(":
-        stack.append(i)
-    elif ch == ")":
-        if stack: stack.pop()
-        else: remove.add(i)
-remove |= set(stack)
-return "".join(c for i, c in enumerate(s)
-               if i not in remove)</pre></div>
+    <div class="card"><h3>Python</h3><pre>open_positions, to_remove = [], set()
+for index, char in enumerate(s):
+    if char == "(":
+        open_positions.append(index)
+    elif char == ")":
+        if open_positions: open_positions.pop()   # matched
+        else: to_remove.add(index)                # nothing to match
+to_remove |= set(open_positions)                  # opens never closed
+return "".join(char for index, char in enumerate(s)
+               if index not in to_remove)</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>

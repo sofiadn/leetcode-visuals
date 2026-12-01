@@ -32,11 +32,11 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>The best sale on day i always buys at the minimum before day i. So carry the running minimum and compare once per day: O(n) time, O(1) space. Greedy: the past can be summed up in one number.</p></div>
     <div class="card"><h3>When to reach for it</h3><p>Maximum Subarray (53, Kadane) carries "best sum ending here". Stock II (122) adds up every rise. Maximum Product Subarray (152) carries both a max and a min. Jump Game (55) carries the farthest reach.</p></div>
-    <div class="card"><h3>Python</h3><pre>lowest, best = float("inf"), 0
-for p in prices:
-    lowest = min(lowest, p)
-    best = max(best, p - lowest)
-return best</pre></div>
+    <div class="card"><h3>Python</h3><pre>cheapest, best_profit = float("inf"), 0
+for price in prices:
+    cheapest = min(cheapest, price)
+    best_profit = max(best_profit, price - cheapest)
+return best_profit</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>

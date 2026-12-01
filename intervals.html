@@ -34,11 +34,11 @@
     <div class="card"><h3>When to reach for it</h3><p>Sort, then decide locally. Non-overlapping Intervals (435) sorts by end and keeps the earliest finisher. Jump Game (55) greedily tracks the farthest reach. Candy (135) and Job Scheduling (1235) are greedy/DP cousins.</p></div>
     <div class="card"><h3>Python</h3><pre>intervals.sort()
 merged = []
-for s, e in intervals:
-    if merged and s &lt;= merged[-1][1]:
-        merged[-1][1] = max(merged[-1][1], e)
+for start, end in intervals:
+    if merged and start &lt;= merged[-1][1]:
+        merged[-1][1] = max(merged[-1][1], end)   # overlap: stretch
     else:
-        merged.append([s, e])
+        merged.append([start, end])               # new busy block
 return merged</pre></div>
   </div>
 </div>

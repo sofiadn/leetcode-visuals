@@ -33,17 +33,17 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>Choose → explore → <b>un-choose</b>. One shared <code>path</code> list is appended before recursing and popped after, so each branch starts clean. n items mean 2ⁿ leaves, so O(n · 2ⁿ) total.</p></div>
     <div class="card"><h3>When to reach for it</h3><p>"Generate all…" Permutations (46) chooses which unused item goes next. Combination Sum (39) and Palindrome Partitioning (131) prune bad branches early. N-Queens (51) undoes a queen placement on backtrack.</p></div>
-    <div class="card"><h3>Python</h3><pre>res, path = [], []
-def dfs(i):
-    if i == len(nums):
-        res.append(path[:])
+    <div class="card"><h3>Python</h3><pre>subsets, bag = [], []
+def decide(index):
+    if index == len(nums):
+        subsets.append(bag[:])     # every item decided
         return
-    path.append(nums[i])   # take
-    dfs(i + 1)
-    path.pop()             # undo
-    dfs(i + 1)             # skip
-dfs(0)
-return res</pre></div>
+    bag.append(nums[index])        # take it
+    decide(index + 1)
+    bag.pop()                      # undo
+    decide(index + 1)              # skip it
+decide(0)
+return subsets</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>

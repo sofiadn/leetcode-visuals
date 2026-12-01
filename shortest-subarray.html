@@ -43,19 +43,19 @@
     <div class="card"><h3>Why prices?</h3><p>The sum of <code>nums[i:j]</code> is <code>prefix[j] − prefix[i]</code>: the profit from buying on day i and selling on day j. So "shortest subarray with sum ≥ k" becomes "shortest hold with profit ≥ k".</p></div>
     <div class="card"><h3>Why the plain window fails</h3><p>With negative numbers, shrinking the window can make the sum <i>bigger</i>, so there's no rule for which edge to move. The deque fixes that: it keeps buy days with prices rising front to back, so the front is always the best one to check first. Each day joins and leaves once: O(n).</p></div>
     <div class="card"><h3>In Python</h3><pre>def shortest_subarray(nums, k):
-    prefix = [0]
-    for x in nums:
-        prefix.append(prefix[-1] + x)
-    best, line = inf, deque()     # line: buy days
-    for j, p in enumerate(prefix):
-        # front rule: oldest buy day is profitable
-        while line and p - prefix[line[0]] &gt;= k:
-            best = min(best, j - line.popleft())
+    prices = [0]                   # running totals = daily prices
+    for num in nums:
+        prices.append(prices[-1] + num)
+    shortest, buy_days = inf, deque()
+    for sell_day, price in enumerate(prices):
+        # front rule: oldest buy day is already profitable
+        while buy_days and price - prices[buy_days[0]] &gt;= k:
+            shortest = min(shortest, sell_day - buy_days.popleft())
         # back rule: today is cheaper and newer
-        while line and p &lt;= prefix[line[-1]]:
-            line.pop()
-        line.append(j)
-    return best if best &lt; inf else -1</pre></div>
+        while buy_days and price &lt;= prices[buy_days[-1]]:
+            buy_days.pop()
+        buy_days.append(sell_day)
+    return shortest if shortest &lt; inf else -1</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>

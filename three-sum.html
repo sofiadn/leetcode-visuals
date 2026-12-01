@@ -33,20 +33,21 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>Sorting makes the sum predictable: L right means bigger, R left means smaller. So each fixed i takes a single O(n) squeeze, O(n²) in total instead of O(n³). Skipping equal neighbours removes duplicate triplets.</p></div>
     <div class="card"><h3>When to reach for it</h3><p>3Sum Closest (16, rising ↑101) uses the same squeeze but keeps the sum nearest the target. Two Sum II (167) is a single squeeze. Container With Most Water (11) and Trapping Rain Water (42) squeeze from both ends too.</p></div>
-    <div class="card"><h3>Python</h3><pre>nums.sort(); res = []
-for i in range(len(nums) - 2):
-    if i and nums[i] == nums[i-1]: continue
-    l, r = i + 1, len(nums) - 1
-    while l &lt; r:
-        s = nums[i] + nums[l] + nums[r]
-        if s &lt; 0: l += 1
-        elif s &gt; 0: r -= 1
+    <div class="card"><h3>Python</h3><pre>nums.sort(); triplets = []
+for first in range(len(nums) - 2):
+    if first and nums[first] == nums[first - 1]:
+        continue                   # same first number again
+    left, right = first + 1, len(nums) - 1
+    while left &lt; right:
+        total = nums[first] + nums[left] + nums[right]
+        if total &lt; 0: left += 1
+        elif total &gt; 0: right -= 1
         else:
-            res.append([nums[i], nums[l], nums[r]])
-            l += 1
-            while l &lt; r and nums[l] == nums[l-1]:
-                l += 1
-return res</pre></div>
+            triplets.append([nums[first], nums[left], nums[right]])
+            left += 1
+            while left &lt; right and nums[left] == nums[left - 1]:
+                left += 1
+return triplets</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>

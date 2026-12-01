@@ -32,12 +32,12 @@
   <div class="cards">
     <div class="card"><h3>The trick</h3><p>Scan from the side the answer depends on. Going right to left, one number (the tallest so far) holds everything you need: O(n) time, O(1) space. Reverse the list at the end to get indexes in order.</p></div>
     <div class="card"><h3>When to reach for it</h3><p>Scanning left to right instead, keep a <b>monotonic stack</b>: a new taller building pops the shorter ones it blocks. That's the Daily Temperatures (739), Next Greater Element (496) and Online Stock Span (901) pattern.</p></div>
-    <div class="card"><h3>Python</h3><pre>res, tallest = [], 0
-for i in range(len(h) - 1, -1, -1):
-    if h[i] &gt; tallest:
-        res.append(i)
-        tallest = h[i]
-return res[::-1]</pre></div>
+    <div class="card"><h3>Python</h3><pre>with_view, tallest_to_right = [], 0
+for index in range(len(heights) - 1, -1, -1):
+    if heights[index] &gt; tallest_to_right:
+        with_view.append(index)
+        tallest_to_right = heights[index]
+return with_view[::-1]</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>
