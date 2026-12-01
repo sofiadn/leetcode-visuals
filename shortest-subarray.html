@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sliding Window: Shortest Subarray with Sum at Least K</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .data{font:600 14px/1.5 var(--mono);color:var(--muted);margin:-10px 0 20px}
+  .data b{color:var(--ink)}
+  .best{display:flex;align-items:baseline;gap:10px;margin:14px 0 4px}
+  .best span{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .best b{font-size:28px;font-weight:800;letter-spacing:-.02em}
+  .best b.none{color:var(--muted);font-size:20px}
+</style>
+</head>
+<body style="--theme:#2e8b57">
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
+<div class="wrap">
+  <p class="eyebrow">Sliding Window · <a href="https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/">LC 862 Shortest Subarray with Sum at Least K</a> · Hard</p>
+  <h1>What's the shortest profitable trade?</h1>
+  <p class="intro">Treat the running total as a stock's <b>price</b> each day. A stretch of numbers that adds up to at least k is a trade where you buy on one day and sell on a later day for a profit of at least k. We want the shortest hold. A <b>shortlist</b> of buy days worth remembering (a deque) finds it in one pass.</p>
+  <p class="data">nums = <b>[3, -2, 4, -1, 2]</b> · k = <b>5</b> · prices = <b>[0, 3, 1, 5, 4, 6]</b></p>
+  <div class="stage" id="stage"></div>
+  <div class="controls" id="controls"></div>
+  <div class="main">
+    <div class="panel"><h2>Shortlist of buy days (deque)</h2><div id="state"></div></div>
+    <div class="panel">
+      <h2>What's happening</h2>
+      <div class="msg" id="msg"></div>
+      <div class="best" id="best"></div>
+      <div class="result" id="result"></div>
+      <div class="key">
+        <span><i class="sw" style="background:var(--blue)"></i>joining</span>
+        <span><i class="sw" style="background:var(--red)"></i>crossed off</span>
+        <span><i class="sw" style="background:var(--green)"></i>profitable trade found</span>
+      </div>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>Why prices?</h3><p>The sum of <code>nums[i:j]</code> is <code>prefix[j] − prefix[i]</code>: the profit from buying on day i and selling on day j. So "shortest subarray with sum ≥ k" becomes "shortest hold with profit ≥ k".</p></div>
+    <div class="card"><h3>Why the plain window fails</h3><p>With negative numbers, shrinking the window can make the sum <i>bigger</i>, so there's no rule for which edge to move. The deque fixes that: it keeps buy days with prices rising front to back, so the front is always the best one to check first. Each day joins and leaves once: O(n).</p></div>
+    <div class="card"><h3>In Python</h3><pre>def shortest_subarray(nums, k):
+    prefix = [0]
+    for x in nums:
+        prefix.append(prefix[-1] + x)
+    best, line = inf, deque()     # line: buy days
+    for j, p in enumerate(prefix):
+        # front rule: oldest buy day is profitable
+        while line and p - prefix[line[0]] &gt;= k:
+            best = min(best, j - line.popleft())
+        # back rule: today is cheaper and newer
+        while line and p &lt;= prefix[line[-1]]:
+            line.pop()
+        line.append(j)
+    return best if best &lt; inf else -1</pre></div>
+  </div>
+</div>
+<script src="stepper.js"></script>
+<script>
+(() => {
+  const nums = [3, -2, 4, -1, 2], K = 5, EXPECTED = 3;
+  const P = [0]; nums.forEach(x => P.push(P[P.length - 1] + x));
+  const D = P.length, steps = [], line = [];
+  let best = Infinity;
+  const snap = (j, msg, tone, extra = {}) => steps.push(Object.assign({j, msg, tone, line: line.slice(), best,
+    hl: null, cross: null, joined: null, trade: null}, extra));
+
+  snap(-1, `Prices are the running totals of nums, starting at 0 on day 0. The shortlist of buy days is empty. We need a profit of at least ${K}.`, "");
+  for (let j = 0; j < D; j++) {
+    const p = P[j];
+    snap(j, `Day ${j}: price ${p}. Can we sell today?`, "blue");
+    while (line.length && p - P[line[0]] >= K) {
+      const i = line[0], a = P[i];
+      best = Math.min(best, j - i);
+      snap(j, `Buy on day ${i} at price ${a}, sell today at ${p}: profit ${p - a} in ${j - i} days. Record it. Selling later would only take longer, so drop day ${i}.`, "green",
+           {hl: 0, trade: [i, j]});
+      line.shift();
+    }
+    while (line.length && p <= P[line[line.length - 1]]) {
+      const i = line[line.length - 1], a = P[i];
+      snap(j, `Day ${i} costs ${a}, today costs ${p}. Today is cheaper and more recent, so day ${i} will never be the better buy. Cross it off.`, "red",
+           {cross: line.length - 1});
+      line.pop();
+    }
+    line.push(j);
+    snap(j, `Day ${j} joins the back of the shortlist as a possible buy day.` + (line.length > 1 ? ` Prices still rise front to back: ${line.map(d => P[d]).join(" < ")}.` : ""), "blue",
+         {joined: line.length - 1});
+  }
+  snap(D, `Shortest profitable trade: ${best} days.`, "green", {done: true, result: `Answer: ${SV.tok(best, "green")}`});
+
+  function draw(s) {
+    // ---- price chart ----
+    const x0 = 70, dx = 104, base = 266, U = 30, X = d => x0 + d * dx, Y = p => base - p * U;
+    let o = "";
+    for (let v = 0; v <= 6; v += 2) o += `<line x1="40" y1="${Y(v)}" x2="640" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="32" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${v}</text>`;
+    const seen = s.done ? D - 1 : s.j;
+    if (seen >= 0 && !s.done) o += `<line x1="${X(s.j)}" y1="26" x2="${X(s.j)}" y2="${base}" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 4"/>` +
+                                   `<text x="${X(s.j)}" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="var(--blue)">sell day?</text>`;
+    // full line faded, seen part solid
+    o += `<polyline points="${P.map((p, d) => `${X(d)},${Y(p)}`).join(" ")}" fill="none" stroke="var(--line)" stroke-width="2.5"/>`;
+    if (seen >= 1) o += `<polyline points="${P.slice(0, seen + 1).map((p, d) => `${X(d)},${Y(p)}`).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+    if (s.trade) {
+      const [i, j] = s.trade, yb = Y(P[i]), ys = Y(P[j]);
+      o += `<line x1="${X(i)}" y1="${yb}" x2="${X(j)}" y2="${yb}" stroke="var(--green)" stroke-width="2" stroke-dasharray="4 4"/>` +
+           `<line x1="${X(j)}" y1="${yb}" x2="${X(j)}" y2="${ys + 12}" stroke="var(--green)" stroke-width="3" marker-end="url(#gr)"/>` +
+           `<path d="M${X(i)} ${base + 30} v8 H${X(j)} v-8" fill="none" stroke="var(--green)" stroke-width="2.5"/>` +
+           `<text x="${(X(i) + X(j)) / 2}" y="${base + 56}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--green)">+${P[j] - P[i]} profit in ${j - i} days</text>`;
+    }
+    const onList = new Set(s.line);
+    P.forEach((p, d) => {
+      const future = d > seen;
+      let fill = "var(--surface)", stroke = future ? "var(--line)" : "var(--ink)";
+      if (onList.has(d)) { fill = "var(--ink)"; }
+      if (s.trade && (d === s.trade[0] || d === s.trade[1])) { fill = "var(--green)"; stroke = fill; }
+      else if (d === s.j && !s.done) { fill = "var(--blue)"; stroke = fill; }
+      if (s.cross != null && d === s.line[s.cross]) { fill = "var(--red)"; stroke = fill; }
+      o += `<circle cx="${X(d)}" cy="${Y(p)}" r="9" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>` +
+           `<text x="${X(d)}" y="${Y(p) - 16}" text-anchor="middle" font-size="15" font-weight="700" paint-order="stroke" stroke="var(--surface)" stroke-width="6" stroke-linejoin="round" fill="${future ? "var(--muted)" : "var(--ink)"}" opacity="${future ? .6 : 1}">${p}</text>` +
+           `<text x="${X(d)}" y="${base + 20}" text-anchor="middle" font-size="13" fill="var(--muted)">day ${d}</text>`;
+    });
+    const defs = `<defs><marker id="gr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--green)"/></marker></defs>`;
+    document.getElementById("stage").innerHTML = `<svg viewBox="0 0 660 334">${defs}${o}</svg>`;
+
+    // ---- shortlist cards ----
+    const cw = 96, gap = 14, n = s.line.length;
+    let q = "";
+    if (!n) q += `<text x="210" y="70" text-anchor="middle" font-size="15" fill="var(--muted)">(empty shortlist)</text>`;
+    s.line.forEach((d, k) => {
+      const x = 14 + k * (cw + gap);
+      let fill = "var(--surface)", stroke = "var(--ink)", text = "var(--ink)", sub = "var(--muted)";
+      const tone = k === s.hl ? "green" : k === s.cross ? "red" : k === s.joined ? "blue" : null;
+      if (tone) { fill = `var(--${tone})`; stroke = fill; text = sub = "var(--onc)"; }
+      q += `<rect x="${x}" y="22" width="${cw}" height="70" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` +
+           `<text x="${x + cw / 2}" y="50" text-anchor="middle" font-size="15" font-weight="700" fill="${text}">day ${d}</text>` +
+           `<text x="${x + cw / 2}" y="74" text-anchor="middle" font-size="13" fill="${sub}">price ${P[d]}</text>`;
+      if (k === s.cross) q += `<line x1="${x + 8}" y1="86" x2="${x + cw - 8}" y2="28" stroke="var(--onc)" stroke-width="3" stroke-linecap="round"/>`;
+    });
+    if (n) {
+      q += `<text x="${14 + cw / 2}" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">front</text>`;
+      if (n > 1) q += `<text x="${14 + (n - 1) * (cw + gap) + cw / 2}" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">back</text>`;
+    }
+    document.getElementById("state").innerHTML = `<svg viewBox="0 0 440 128">${q}</svg>` +
+      `<p class="lbl" style="margin-top:6px">Prices on the shortlist always rise from front to back.</p>`;
+    document.getElementById("best").innerHTML = `<span>Shortest hold so far</span>` +
+      (s.best === Infinity ? `<b class="none">none</b>` : `<b>${s.best} days</b>`);
+  }
+  SV.run({steps, draw, expected: EXPECTED, actual: best});
+})();
+</script>
+<script src="site.js"></script>
+</body>
+</html>
