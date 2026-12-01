@@ -1,0 +1,108 @@
+# Interview-style approach for each problem card: what I'd say before coding.
+# Format: <problem number> | <one or two sentences>
+1 | I'll walk the array once with a hash map from value to index, and for each number check whether target minus it is already in the map. That turns the pair search into an O(1) lookup, so it's one pass.
+2 | I'll walk both lists together with a dummy head, adding the two digits plus a carry and appending sum % 10 as a new node. I keep going while either list or the carry is left, which also handles a final carry.
+3 | I'll use a sliding window and remember the last index of each character. When the new character already appears inside the window, I jump the left edge just past it, and I track the longest window as I go.
+4 | I'll binary search how many elements to take from the smaller array so the left halves of both arrays hold half the numbers. A cut is correct when both left maxes are at most both right mins; then the median comes from those four values.
+5 | I'll treat every index (and every gap between two indexes) as the center of a palindrome and expand outward while the characters match. I keep the longest one found, which is O(n²) time and O(1) space.
+7 | I'll pop digits off the absolute value with % 10 and // 10 and push them onto a reversed number, then restore the sign. If the result falls outside the 32-bit range, I return 0.
+9 | Negative numbers, and numbers ending in 0 other than 0 itself, can't be palindromes. Otherwise I'll reverse only the second half of the digits and compare it with the first half, which avoids overflow.
+11 | I'll put pointers at both ends and compute the area as the shorter wall times the width. Then I move the shorter wall inward, because moving the taller one can only make the container narrower without raising the water.
+13 | I'll map each symbol to its value and scan left to right. If a symbol is smaller than the one after it, I subtract it (like the I in IV); otherwise I add it.
+14 | I'll start with the first word as the prefix and shorten it until every other word starts with it. Whatever is left at the end is the longest common prefix.
+15 | I'll sort the array, fix one number at a time, and run two pointers on the rest to find pairs summing to its negative. I skip repeated values for the fixed number and after each match, so no triplet appears twice.
+16 | I'll sort, fix one number, and run two pointers on the rest, moving left when the sum is too small and right when it's too big. Along the way I keep whichever sum is closest to the target.
+17 | I'll backtrack digit by digit: for the current digit, try each of its letters, recurse on the next digit, then undo. When the path is as long as the input, I save the combination.
+19 | I'll put a dummy node before the head and move a fast pointer n + 1 steps ahead. Then I move fast and slow together until fast runs off the end, so slow is right before the node to remove and I skip over it.
+20 | I'll push every opening bracket onto a stack. For each closing bracket, the top of the stack must be its matching opener; at the end the stack has to be empty.
+21 | I'll use a dummy head and a tail pointer, and repeatedly attach the smaller of the two current nodes. When one list runs out, I attach the rest of the other.
+22 | I'll backtrack building the string one character at a time: I can add an open bracket while I've used fewer than n, and a close bracket while closes are fewer than opens. Every string of length 2n built this way is valid.
+23 | I'll put the head of each list into a min-heap keyed by value. I repeatedly pop the smallest node, attach it to the result, and push that node's next, which is O(N log k).
+26 | I'll use a write pointer that marks the end of the unique part. Scanning with a read pointer, I copy a value forward only when it differs from the last value written.
+31 | From the right, I'll find the first index i where nums[i] < nums[i + 1], then swap it with the rightmost value bigger than it. Finally I reverse everything after i so that suffix is as small as possible.
+33 | I'll binary search, and at each step one half around mid is guaranteed to be sorted. If the target lies inside that sorted half's range I search there; otherwise I search the other half.
+34 | I'll run two binary searches: one finds the first index that is at least the target, and the other finds the last index that is at most the target. If the first one doesn't land on the target, I return [-1, -1].
+39 | I'll backtrack with a start index and the remaining target, trying each candidate from start onward. I recurse with the same index so a number can be reused, and stop a branch when the remaining sum is zero or would go negative.
+42 | Water above each bar is the smaller of the tallest bar on its left and on its right, minus its height. I'll use two pointers with running maxes and always settle the side with the smaller max, since that side's limit is already known.
+46 | I'll backtrack, building a permutation one position at a time from numbers not used yet, tracked in a set. When the path holds every number, I save a copy.
+48 | I'll rotate in place in two moves: transpose the matrix by swapping across the diagonal, then reverse each row. Together that's a 90-degree clockwise turn.
+49 | I'll group words in a hash map keyed by their sorted letters, since every anagram sorts to the same key. The map's values are the groups.
+50 | I'll use fast exponentiation: if n is negative, I invert x and make n positive. Then I square x and halve n each step, multiplying the result by x whenever n is odd, which is O(log n).
+53 | I'll use Kadane's algorithm: at each number I either extend the current subarray or start fresh from that number, whichever is bigger. I keep the best sum seen, so it's one pass.
+54 | I'll keep four walls (top, bottom, left and right), walk along one edge at a time, and move that wall inward after each edge. I stop when the walls cross.
+55 | I'll scan left to right tracking the farthest index I can reach. If I ever stand on an index beyond that, I'm stuck and return False; otherwise I can reach the end.
+56 | I'll sort intervals by start time, then sweep. Each interval either overlaps the last merged one, so I extend its end, or starts after it, so I start a new merged interval.
+62 | The number of paths to a cell is the paths from above plus the paths from the left, and the first row and column are all 1. I'll fill that table, keeping only one row since that's all each step needs.
+70 | The ways to reach step n are the ways to reach n − 1 plus the ways to reach n − 2, since the last move is one step or two. So it's Fibonacci, and I only need two variables.
+71 | I'll split the path on slashes and use a stack: skip empty parts and ".", pop on "..", and push anything else. Then I join the stack with slashes after a leading "/".
+72 | I'll use 2D DP where dp[i][j] is the edit distance between the first i characters of one word and the first j of the other. If the characters match I take the diagonal; otherwise it's 1 plus the minimum of insert, delete and replace.
+73 | I'll first record which rows and columns contain a zero, then zero out every cell in those rows and columns. To get O(1) extra space, I can use the first row and column as the markers instead.
+76 | I'll count the characters I still need and grow the window to the right until everything is covered. Then I shrink from the left while it stays covered, recording the smallest valid window.
+78 | I'll backtrack: each call saves a copy of the current subset, then tries adding each later element, recursing and undoing. That produces all 2ⁿ subsets.
+88 | I'll merge from the back so I never overwrite numbers still needed. With pointers at the ends of both arrays, I place the larger value into the last free slot of nums1.
+98 | I'll DFS and pass down the range each node's value must fall in: the left child gets an upper bound of the parent, the right child a lower bound. If any node falls outside its range, it isn't a valid BST.
+102 | I'll BFS with a queue. At the start of each round, the queue's length is exactly the number of nodes on that level, so I pop that many, record their values and enqueue their children.
+121 | I'll scan once, tracking the lowest price so far as the best day to have bought. Each day I check the profit from selling today and keep the best.
+122 | Since I can trade as often as I like, I'll add up every price increase from one day to the next. Collecting all the rises gives the maximum profit.
+125 | I'll put pointers at both ends, skip anything that isn't a letter or digit, and compare characters case-insensitively. Any mismatch means it isn't a palindrome.
+128 | I'll put all numbers in a set and only start counting from numbers that begin a run, meaning x − 1 isn't in the set. From each start I count upward, so every number is visited a constant number of times: O(n).
+129 | I'll DFS, passing the number built so far down the tree as current × 10 + node value. At each leaf I add that number to the total.
+131 | I'll backtrack from a start index, trying every prefix that is a palindrome as the next piece and recursing on the rest of the string. When I reach the end, the pieces form one valid partition.
+136 | I'll XOR all the numbers together. Every pair cancels out because a ^ a = 0, so only the single number remains, in O(1) space.
+141 | I'll use fast and slow pointers: slow moves one step and fast moves two. If there's a cycle they eventually meet; if fast reaches the end, there's no cycle.
+143 | I'll find the middle with fast and slow pointers, reverse the second half, and then merge the two halves by alternating nodes. All of it happens in place.
+146 | I'll combine a hash map for O(1) lookup with an order of use: a doubly linked list, or an OrderedDict in Python. Every get or put moves the key to the most-recent end, and when the cache is over capacity I evict from the least-recent end.
+150 | I'll push numbers onto a stack. On an operator I pop two values, apply the operator in the right order (a op b), and push the result.
+152 | I'll scan while tracking both the largest and the smallest product ending at each position, because a negative number can turn the smallest into the largest. The answer is the best maximum seen.
+155 | I'll push pairs of (value, minimum so far) onto the stack. That way the current minimum is always stored with the top element, and every operation is O(1).
+162 | I'll binary search on the slope: if nums[mid] < nums[mid + 1], a peak must exist to the right, so I go right; otherwise I keep mid and go left. The pointers meet on a peak.
+167 | Since the array is sorted, I'll put pointers at both ends. If the sum is too small I move the left pointer right, if it's too big I move the right pointer left, until it matches.
+169 | I'll use Boyer–Moore voting: keep a candidate and a count, adding one for a match and subtracting one otherwise, and pick a new candidate when the count hits zero. The majority element survives.
+189 | I'll first take k modulo n, then rotate in place by reversing the whole array, reversing the first k elements, and reversing the rest.
+198 | At each house I either skip it and keep the best total so far, or rob it and add its money to the best total from two houses back. I'll keep just those two running values.
+199 | I'll do a level-order BFS and, for each level, record the last node. That's the one visible from the right.
+200 | I'll scan the grid, and each time I find unvisited land I count an island and flood it with DFS or BFS, marking every connected land cell as visited. The count is the number of islands.
+206 | I'll walk the list with prev and current pointers. At each node I save next, point the node back to prev, and move both forward; at the end, prev is the new head.
+207 | I'll build a graph with in-degrees and run Kahn's topological sort, starting a queue with every course that has no prerequisites. If every course gets processed there's no cycle, so it's possible.
+209 | I'll grow a window to the right, adding to its sum. While the sum is at least the target, I record the length and shrink from the left to find the shortest valid window.
+210 | I'll run Kahn's topological sort: build the graph and in-degrees, and repeatedly take courses with in-degree zero. The order I take them in is the answer, or an empty list if some course never gets processed.
+215 | I'll keep a min-heap of size k: push each number and pop the smallest when the heap grows past k. At the end, the top of the heap is the kth largest, in O(n log k).
+217 | I'll add numbers to a set as I go, and if a number is already in it, return True.
+226 | I'll recurse: swap each node's left and right children, then invert both subtrees. The base case is an empty node.
+227 | I'll scan while tracking the last operator. For + or − I push the number (negated for −), and for * or / I apply it right away to the top of the stack; the answer is the sum of the stack.
+238 | I'll make two passes: the first stores, at each index, the product of everything to its left. The second walks backwards multiplying in a running product of everything to the right, so there's no division.
+239 | I'll keep a deque of indexes whose values decrease from front to back. Each new number knocks out smaller values from the back, the front drops off when it leaves the window, and the front is always the window max.
+242 | I'll count characters in both strings, with a Counter or a 26-length array, and compare the counts. They're anagrams exactly when the counts match.
+283 | I'll use a write pointer for where the next non-zero goes. Scanning with a read pointer, I swap each non-zero into the write spot and advance write, so the zeros end up at the back.
+287 | I'll treat the array as a linked list where i points to nums[i]; the duplicate creates a cycle. Floyd's fast and slow pointers find where the cycle starts, which is the duplicate, in O(1) space.
+295 | I'll keep two heaps: a max-heap for the lower half and a min-heap for the upper half, with sizes balanced within one. The median comes from the top of one or both heaps.
+297 | I'll serialize with a preorder DFS, writing '#' for empty children and joining with commas. To deserialize, I read the values back in the same order with an iterator and rebuild recursively.
+300 | I'll keep a tails list where tails[k] is the smallest possible tail of an increasing subsequence of length k + 1. For each number I binary search where it fits and replace or append; the list's length is the answer, in O(n log n).
+322 | I'll use DP where dp[a] is the fewest coins that make amount a, starting from dp[0] = 0. For each amount, I try every coin and take 1 + dp[a − coin] at its smallest; if it stays infinite, I return −1.
+347 | I'll count frequencies with a hash map, then place numbers in buckets indexed by their count. Reading the buckets from the highest count down gives the top k in O(n).
+394 | I'll use a stack: on '[' I push the current string and the repeat count and start fresh. On ']' I pop and set the current string to the previous one plus the current one repeated count times.
+415 | I'll add from the last digit of each string with a carry, like adding by hand, building the digits in a list. Then I reverse and join, without ever converting the whole string to an integer.
+424 | I'll keep a window with character counts, and it's valid while its length minus the count of its most common character is at most k. When it isn't, I shrink from the left, and I track the longest valid window.
+496 | I'll use a monotonic stack over nums2 to map each value to its next greater element. Then I answer each value in nums1 by looking it up in that map.
+523 | I'll store the first index of each prefix-sum remainder mod k, starting with {0: −1}. If the same remainder shows up again at least two indexes later, the subarray between them sums to a multiple of k.
+525 | I'll treat 0 as −1 and keep a running balance, storing the first index where each balance appears. When a balance repeats, the subarray in between has equal 0s and 1s, and I track the longest one.
+543 | I'll DFS and return each node's height. At every node, the longest path through it is left height plus right height, and I keep the maximum of that as the diameter.
+547 | I'll treat the matrix as a graph. For each city I haven't visited yet, I count a new province and DFS to mark every city connected to it.
+560 | I'll keep a running prefix sum and a hash map counting how often each prefix sum has appeared, starting with {0: 1}. At each step, the number of earlier prefixes equal to prefix − k is the number of subarrays ending here that sum to k.
+605 | I'll scan the flowerbed, treating both edges as empty, and plant greedily wherever a spot and both its neighbors are empty. If I can plant at least n, the answer is True.
+621 | The most frequent task sets the frame: (maxCount − 1) blocks of n + 1 slots, plus one slot for each task tied for the max count. The answer is that or the total number of tasks, whichever is larger.
+658 | I'll binary search the starting index of the k-length window in [0, n − k], comparing x − arr[mid] with arr[mid + k] − x to decide whether the window should move right. Then I return those k elements.
+704 | I'll keep lo and hi, check the middle each time, and throw away the half that can't contain the target, until I find it or the range is empty.
+735 | I'll use a stack of surviving asteroids. When a left-moving asteroid meets a right-moving one on top, the smaller explodes (both if they're equal), and I keep checking until it explodes or nothing is left to hit.
+739 | I'll keep a stack of indexes of days still waiting for a warmer day. When today is warmer than the day on top, I pop it and its answer is today's index minus its index.
+875 | I'll binary search the eating speed between 1 and the biggest pile. For a given speed, the hours needed are the sum of ceil(pile / speed), and I look for the smallest speed that fits within h.
+876 | I'll move slow one step and fast two steps at a time. When fast reaches the end, slow is at the middle.
+977 | The largest square is at one of the two ends because of the negatives. I'll use two pointers at the ends and fill the result from the back with the bigger square.
+986 | I'll walk both lists with two pointers. The overlap of the current pair is [max of starts, min of ends] if that range is valid, and then I advance whichever interval ends first.
+987 | I'll DFS and record (column, row, value) for every node, then sort those triples. Finally I group the values by column, from left to right.
+994 | I'll run a multi-source BFS starting from every rotten orange at once, where each BFS level is one minute. When it finishes, if any fresh orange is left I return −1; otherwise the number of levels is the answer.
+1004 | I'll keep a window that contains at most k zeros. When adding a number pushes it past k zeros, I shrink from the left until it's valid again, and I track the longest window.
+1091 | I'll BFS from the top-left cell in all 8 directions, marking cells as visited. The first time I reach the bottom-right, the path length is the shortest; if the start or end is blocked, I return −1.
+1143 | I'll fill a 2D DP table where dp[i][j] is the LCS of the first i and first j characters. If the characters match it's the diagonal plus 1; otherwise it's the max of skipping one character from either string.
+1249 | I'll scan with a stack of indexes of open brackets. A closing bracket with nothing to match is marked for removal, any opens left on the stack at the end are also removed, and I rebuild the string without the marked ones.
+1762 | I'll scan from the right, tracking the tallest building seen so far. A building has an ocean view exactly when it's taller than that, and I reverse the collected indexes at the end.
