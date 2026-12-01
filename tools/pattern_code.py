@@ -242,6 +242,7 @@ for row_values in matrix:
 # walk one side, then move that wall in''',
 
 "Design classes": '''\
+# OrderedDict = a dict that remembers order: front = oldest, back = newest
 class LRUCache:
     def __init__(self, capacity):
         self.capacity, self.cache = capacity, OrderedDict()

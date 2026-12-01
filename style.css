@@ -107,3 +107,7 @@ pre{margin:0;font:12.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-w
 
 /* never join characters in code (>=, !=, -> must look like what you type) */
 pre,code,.cx,.code,kbd,pre *{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+
+/* link back to the flashcard you came from */
+.backcard{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:8px 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:14px;text-decoration:none;box-shadow:var(--shadow)}
+.backcard:hover{filter:brightness(1.08)}

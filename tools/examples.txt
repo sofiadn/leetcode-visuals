@@ -1,0 +1,109 @@
+# What each problem asks, with one quick example, shown on the front of its flashcard.
+# Format: <number> | <task, one line> | <example as shown on the card> | <Python check, run by tools/test_solutions.py>
+# A check of SKIP means the example is checked by hand (design problems with several calls).
+1 | Return the indexes of the two numbers that add up to target. | nums = [2, 7, 11, 15], target = 9 → [0, 1] | two_sum([2, 7, 11, 15], 9) == [0, 1]
+2 | Add two numbers stored as linked lists of digits in reverse order. | 2→4→3 + 5→6→4 → 7→0→8  (342 + 465 = 807) | vals(add_two_numbers(lst([2, 4, 3]), lst([5, 6, 4]))) == [7, 0, 8]
+3 | Length of the longest substring with no repeated characters. | s = "abcabcbb" → 3  ("abc") | length_of_longest_substring("abcabcbb") == 3
+4 | Median of two sorted arrays, in O(log(m + n)). | nums1 = [1, 3], nums2 = [2] → 2.0 | find_median_sorted_arrays([1, 3], [2]) == 2
+5 | Return the longest substring that reads the same both ways. | s = "babad" → "bab"  ("aba" also fine) | longest_palindrome("babad") in ("bab", "aba")
+7 | Reverse the digits of a 32-bit integer; return 0 on overflow. | x = -123 → -321 | reverse(-123) == -321
+9 | Is the integer a palindrome? | x = 121 → true;  x = -121 → false | is_palindrome_number(121) and not is_palindrome_number(-121)
+11 | Pick two walls that hold the most water between them. | height = [1, 8, 6, 2, 5, 4, 8, 3, 7] → 49 | max_area([1, 8, 6, 2, 5, 4, 8, 3, 7]) == 49
+13 | Convert a Roman numeral to an integer. | s = "MCMXCIV" → 1994 | roman_to_int("MCMXCIV") == 1994
+14 | Longest prefix shared by every string in the list. | ["flower", "flow", "flight"] → "fl" | longest_common_prefix(["flower", "flow", "flight"]) == "fl"
+15 | All unique triplets that sum to zero. | nums = [-1, 0, 1, 2, -1, -4] → [[-1, -1, 2], [-1, 0, 1]] | three_sum([-1, 0, 1, 2, -1, -4]) == [[-1, -1, 2], [-1, 0, 1]]
+16 | Sum of the three numbers closest to target. | nums = [-1, 2, 1, -4], target = 1 → 2  (-1 + 2 + 1) | three_sum_closest([-1, 2, 1, -4], 1) == 2
+17 | All letter strings a phone number's digits could spell. | digits = "23" → ["ad", "ae", "af", "bd", ... , "cf"] | letter_combinations("23") == ["ad", "ae", "af", "bd", "be", "bf", "cd", "ce", "cf"]
+19 | Remove the nth node from the end of a linked list. | 1→2→3→4→5, n = 2 → 1→2→3→5 | vals(remove_nth_from_end(lst([1, 2, 3, 4, 5]), 2)) == [1, 2, 3, 5]
+20 | Are the brackets correctly matched and nested? | "()[]{}" → true;  "(]" → false | is_valid("()[]{}") and not is_valid("(]")
+21 | Merge two sorted linked lists into one sorted list. | 1→2→4 + 1→3→4 → 1→1→2→3→4→4 | vals(merge_two_lists(lst([1, 2, 4]), lst([1, 3, 4]))) == [1, 1, 2, 3, 4, 4]
+22 | All valid strings of n pairs of parentheses. | n = 3 → ["((()))", "(()())", "(())()", "()(())", "()()()"] | sorted(generate_parenthesis(3)) == ["((()))", "(()())", "(())()", "()(())", "()()()"]
+23 | Merge k sorted linked lists into one sorted list. | [1→4→5, 1→3→4, 2→6] → 1→1→2→3→4→4→5→6 | vals(merge_k_lists([lst([1, 4, 5]), lst([1, 3, 4]), lst([2, 6])])) == [1, 1, 2, 3, 4, 4, 5, 6]
+26 | Remove duplicates from a sorted array in place; return the new length. | [1, 1, 2] → 2, array starts [1, 2, ...] | (lambda a: (remove_duplicates(a), a[:2]))([1, 1, 2]) == (2, [1, 2])
+31 | Rearrange into the next larger permutation, in place. | [1, 2, 3] → [1, 3, 2];  [3, 2, 1] → [1, 2, 3] | (lambda a: (next_permutation(a), a)[1])([1, 2, 3]) == [1, 3, 2]
+33 | Find target's index in a sorted array that was rotated. | nums = [4, 5, 6, 7, 0, 1, 2], target = 0 → 4 | search_rotated([4, 5, 6, 7, 0, 1, 2], 0) == 4
+34 | First and last index of target in a sorted array. | nums = [5, 7, 7, 8, 8, 10], target = 8 → [3, 4] | search_range([5, 7, 7, 8, 8, 10], 8) == [3, 4]
+39 | All combinations that sum to target; numbers can repeat. | candidates = [2, 3, 6, 7], target = 7 → [[2, 2, 3], [7]] | combination_sum([2, 3, 6, 7], 7) == [[2, 2, 3], [7]]
+42 | How much rain water is trapped between the bars? | height = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1] → 6 | trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]) == 6
+46 | All orderings of distinct numbers. | nums = [1, 2, 3] → [[1, 2, 3], [1, 3, 2], [2, 1, 3], ... ] (6 total) | len(permute([1, 2, 3])) == 6
+48 | Rotate an n × n matrix 90° clockwise, in place. | [[1, 2, 3], [4, 5, 6], [7, 8, 9]] → [[7, 4, 1], [8, 5, 2], [9, 6, 3]] | (lambda m: (rotate_image(m), m)[1])([[1, 2, 3], [4, 5, 6], [7, 8, 9]]) == [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
+49 | Group words that are anagrams of each other. | ["eat", "tea", "tan", "ate", "nat", "bat"] → [["eat", "tea", "ate"], ["tan", "nat"], ["bat"]] | group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"]) == [["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]
+50 | Compute x to the power n (n can be negative). | x = 2, n = 10 → 1024;  x = 2, n = -2 → 0.25 | my_pow(2, 10) == 1024 and my_pow(2, -2) == 0.25
+53 | Largest sum of a contiguous subarray. | [-2, 1, -3, 4, -1, 2, 1, -5, 4] → 6  ([4, -1, 2, 1]) | max_sub_array([-2, 1, -3, 4, -1, 2, 1, -5, 4]) == 6
+54 | Return all matrix values in spiral order. | [[1, 2, 3], [4, 5, 6], [7, 8, 9]] → [1, 2, 3, 6, 9, 8, 7, 4, 5] | spiral_order([[1, 2, 3], [4, 5, 6], [7, 8, 9]]) == [1, 2, 3, 6, 9, 8, 7, 4, 5]
+55 | Each value is a max jump length: can you reach the last index? | [2, 3, 1, 1, 4] → true;  [3, 2, 1, 0, 4] → false | can_jump([2, 3, 1, 1, 4]) and not can_jump([3, 2, 1, 0, 4])
+56 | Merge all overlapping intervals. | [[1, 3], [2, 6], [8, 10], [15, 18]] → [[1, 6], [8, 10], [15, 18]] | merge([[1, 3], [2, 6], [8, 10], [15, 18]]) == [[1, 6], [8, 10], [15, 18]]
+62 | Count paths from top-left to bottom-right moving only right or down. | m = 3, n = 7 → 28 | unique_paths(3, 7) == 28
+70 | Ways to climb n stairs taking 1 or 2 steps at a time. | n = 3 → 3  (1+1+1, 1+2, 2+1) | climb_stairs(3) == 3
+71 | Simplify a Unix-style file path. | "/a/./b/../../c/" → "/c" | simplify_path("/a/./b/../../c/") == "/c"
+72 | Fewest inserts, deletes or replaces to turn word1 into word2. | word1 = "horse", word2 = "ros" → 3 | min_distance("horse", "ros") == 3
+73 | If a cell is 0, set its whole row and column to 0 (in place). | [[1, 1, 1], [1, 0, 1], [1, 1, 1]] → [[1, 0, 1], [0, 0, 0], [1, 0, 1]] | (lambda m: (set_zeroes(m), m)[1])([[1, 1, 1], [1, 0, 1], [1, 1, 1]]) == [[1, 0, 1], [0, 0, 0], [1, 0, 1]]
+76 | Smallest substring of s that contains every character of t. | s = "ADOBECODEBANC", t = "ABC" → "BANC" | min_window("ADOBECODEBANC", "ABC") == "BANC"
+78 | All subsets of distinct numbers. | [1, 2, 3] → [[], [1], [2], [1, 2], [3], [1, 3], [2, 3], [1, 2, 3]] | len(subsets([1, 2, 3])) == 8
+88 | Merge sorted nums2 into sorted nums1, which has room at the end. | [1, 2, 3, 0, 0, 0] + [2, 5, 6] → [1, 2, 2, 3, 5, 6] | (lambda a: (merge_sorted(a, 3, [2, 5, 6], 3), a)[1])([1, 2, 3, 0, 0, 0]) == [1, 2, 2, 3, 5, 6]
+98 | Is this binary tree a valid binary search tree? | [2, 1, 3] → true;  [5, 1, 4, null, null, 3, 6] → false | is_valid_bst(tree([2, 1, 3])) and not is_valid_bst(tree([5, 1, 4, None, None, 3, 6]))
+102 | Values of a binary tree level by level. | [3, 9, 20, null, null, 15, 7] → [[3], [9, 20], [15, 7]] | level_order(tree([3, 9, 20, None, None, 15, 7])) == [[3], [9, 20], [15, 7]]
+121 | Best profit from one buy followed by one sell. | prices = [7, 1, 5, 3, 6, 4] → 5  (buy 1, sell 6) | max_profit([7, 1, 5, 3, 6, 4]) == 5
+122 | Best profit when you can buy and sell as often as you like. | prices = [7, 1, 5, 3, 6, 4] → 7  (4 + 3) | max_profit_ii([7, 1, 5, 3, 6, 4]) == 7
+125 | Is it a palindrome, ignoring case and non-alphanumerics? | "A man, a plan, a canal: Panama" → true | is_palindrome("A man, a plan, a canal: Panama")
+128 | Length of the longest run of consecutive numbers, in O(n). | [100, 4, 200, 1, 3, 2] → 4  (1, 2, 3, 4) | longest_consecutive([100, 4, 200, 1, 3, 2]) == 4
+129 | Each root-to-leaf path is a number: return their sum. | [1, 2, 3] → 25  (12 + 13) | sum_numbers(tree([1, 2, 3])) == 25
+131 | All ways to split a string into palindromes. | s = "aab" → [["a", "a", "b"], ["aa", "b"]] | partition("aab") == [["a", "a", "b"], ["aa", "b"]]
+136 | Every number appears twice except one: find it. | [4, 1, 2, 1, 2] → 4 | single_number([4, 1, 2, 1, 2]) == 4
+141 | Does the linked list have a cycle? | 3→2→0→-4, tail links back to 2 → true | (lambda h: (setattr(h.next.next.next, "next", h.next), has_cycle(h))[1])(lst([3, 2, 0, -4]))
+143 | Reorder a list as first, last, second, second-to-last, ... | 1→2→3→4→5 → 1→5→2→4→3 | (lambda h: (reorder_list(h), vals(h))[1])(lst([1, 2, 3, 4, 5])) == [1, 5, 2, 4, 3]
+146 | Build a cache that evicts the least recently used key when full. | capacity 2: put(1), put(2), get(1) → 1, put(3) evicts 2, get(2) → -1 | SKIP
+150 | Evaluate an expression in Reverse Polish Notation. | ["2", "1", "+", "3", "*"] → 9  ((2 + 1) × 3) | eval_rpn(["2", "1", "+", "3", "*"]) == 9
+152 | Largest product of a contiguous subarray. | [2, 3, -2, 4] → 6  ([2, 3]) | max_product([2, 3, -2, 4]) == 6
+155 | Build a stack that also returns its minimum in O(1). | push -2, 0, -3 → getMin -3; pop → top 0, getMin -2 | SKIP
+162 | Return the index of any element bigger than both neighbours. | [1, 2, 3, 1] → 2 | find_peak_element([1, 2, 3, 1]) == 2
+167 | Sorted array: return the 1-based indexes of two numbers summing to target. | numbers = [2, 7, 11, 15], target = 9 → [1, 2] | two_sum_sorted([2, 7, 11, 15], 9) == [1, 2]
+169 | Return the element that appears more than n/2 times. | [2, 2, 1, 1, 1, 2, 2] → 2 | majority_element([2, 2, 1, 1, 1, 2, 2]) == 2
+189 | Rotate the array to the right by k steps, in place. | [1, 2, 3, 4, 5, 6, 7], k = 3 → [5, 6, 7, 1, 2, 3, 4] | (lambda a: (rotate_array(a, 3), a)[1])([1, 2, 3, 4, 5, 6, 7]) == [5, 6, 7, 1, 2, 3, 4]
+198 | Most money without robbing two adjacent houses. | [2, 7, 9, 3, 1] → 12  (2 + 9 + 1) | rob([2, 7, 9, 3, 1]) == 12
+199 | Values you'd see looking at the tree from the right. | [1, 2, 3, null, 5, null, 4] → [1, 3, 4] | right_side_view(tree([1, 2, 3, None, 5, None, 4])) == [1, 3, 4]
+200 | Count islands of "1"s connected up/down/left/right. | ["11000", "11000", "00100", "00011"] → 3 | num_islands([list(r) for r in ["11000", "11000", "00100", "00011"]]) == 3
+206 | Reverse a singly linked list. | 1→2→3→4→5 → 5→4→3→2→1 | vals(reverse_list(lst([1, 2, 3, 4, 5]))) == [5, 4, 3, 2, 1]
+207 | Can you finish all courses given their prerequisites? | 2 courses, [[1, 0]] → true;  [[1, 0], [0, 1]] → false | can_finish(2, [[1, 0]]) and not can_finish(2, [[1, 0], [0, 1]])
+209 | Length of the shortest subarray with sum ≥ target. | target = 7, [2, 3, 1, 2, 4, 3] → 2  ([4, 3]) | min_sub_array_len(7, [2, 3, 1, 2, 4, 3]) == 2
+210 | Return an order to take all courses, or [] if impossible. | 4 courses, [[1, 0], [2, 0], [3, 1], [3, 2]] → [0, 1, 2, 3] | find_order(4, [[1, 0], [2, 0], [3, 1], [3, 2]]) == [0, 1, 2, 3]
+215 | Find the kth largest element. | [3, 2, 1, 5, 6, 4], k = 2 → 5 | find_kth_largest([3, 2, 1, 5, 6, 4], 2) == 5
+217 | Does any value appear at least twice? | [1, 2, 3, 1] → true | contains_duplicate([1, 2, 3, 1])
+226 | Mirror a binary tree (swap every left and right). | [4, 2, 7, 1, 3, 6, 9] → [4, 7, 2, 9, 6, 3, 1] | level_order(invert_tree(tree([4, 2, 7, 1, 3, 6, 9]))) == [[4], [7, 2], [9, 6, 3, 1]]
+227 | Evaluate a string with + - * / (no parentheses). | "3+2*2" → 7 | calculate("3+2*2") == 7
+238 | Product of all other elements for each index, without division. | [1, 2, 3, 4] → [24, 12, 8, 6] | product_except_self([1, 2, 3, 4]) == [24, 12, 8, 6]
+239 | Maximum of every window of size k. | [1, 3, -1, -3, 5, 3, 6, 7], k = 3 → [3, 3, 5, 5, 6, 7] | max_sliding_window([1, 3, -1, -3, 5, 3, 6, 7], 3) == [3, 3, 5, 5, 6, 7]
+242 | Are the two strings anagrams? | s = "anagram", t = "nagaram" → true | is_anagram("anagram", "nagaram")
+283 | Move all zeros to the end, keeping the others' order, in place. | [0, 1, 0, 3, 12] → [1, 3, 12, 0, 0] | (lambda a: (move_zeroes(a), a)[1])([0, 1, 0, 3, 12]) == [1, 3, 12, 0, 0]
+287 | n + 1 numbers in 1..n, one repeated: find it in O(1) space. | [1, 3, 4, 2, 2] → 2 | find_duplicate([1, 3, 4, 2, 2]) == 2
+295 | Keep the median of a stream of numbers. | add 1, add 2 → median 1.5; add 3 → median 2 | SKIP
+297 | Turn a binary tree into a string and back. | [1, 2, 3, null, null, 4, 5] → "1,2,#,#,3,4,#,#,5,#,#" → same tree | Codec().serialize(tree([1, 2, 3, None, None, 4, 5])) == "1,2,#,#,3,4,#,#,5,#,#"
+300 | Length of the longest strictly increasing subsequence. | [10, 9, 2, 5, 3, 7, 101, 18] → 4  ([2, 3, 7, 101]) | length_of_lis([10, 9, 2, 5, 3, 7, 101, 18]) == 4
+322 | Fewest coins that make the amount, or -1. | coins = [1, 2, 5], amount = 11 → 3  (5 + 5 + 1) | coin_change([1, 2, 5], 11) == 3
+347 | The k most frequent elements. | [1, 1, 1, 2, 2, 3], k = 2 → [1, 2] | top_k_frequent([1, 1, 1, 2, 2, 3], 2) == [1, 2]
+394 | Expand strings like k[text], which can be nested. | "3[a2[c]]" → "accaccacc" | decode_string("3[a2[c]]") == "accaccacc"
+415 | Add two numbers given as strings, without converting them. | "11" + "123" → "134" | add_strings("11", "123") == "134"
+424 | Longest run of one letter after replacing at most k letters. | s = "AABABBA", k = 1 → 4  ("AABA" → "AAAA") | character_replacement("AABABBA", 1) == 4
+496 | For each nums1 value, the next greater value after it in nums2. | nums1 = [4, 1, 2], nums2 = [1, 3, 4, 2] → [-1, 3, -1] | next_greater_element([4, 1, 2], [1, 3, 4, 2]) == [-1, 3, -1]
+523 | Is there a subarray of length ≥ 2 whose sum is a multiple of k? | [23, 2, 4, 6, 7], k = 6 → true  (2 + 4) | check_subarray_sum([23, 2, 4, 6, 7], 6)
+525 | Longest subarray with equal numbers of 0s and 1s. | [0, 1, 0] → 2 | find_max_length([0, 1, 0]) == 2
+543 | Longest path (in edges) between any two nodes of a tree. | [1, 2, 3, 4, 5] → 3  (4→2→1→3) | diameter_of_binary_tree(tree([1, 2, 3, 4, 5])) == 3
+547 | Count groups of cities connected directly or indirectly. | [[1, 1, 0], [1, 1, 0], [0, 0, 1]] → 2 | find_circle_num([[1, 1, 0], [1, 1, 0], [0, 0, 1]]) == 2
+560 | Count subarrays that sum to exactly k. | [1, 1, 1], k = 2 → 2 | subarray_sum([1, 1, 1], 2) == 2
+605 | Can you plant n flowers with no two next to each other? | [1, 0, 0, 0, 1], n = 1 → true;  n = 2 → false | can_place_flowers([1, 0, 0, 0, 1], 1) and not can_place_flowers([1, 0, 0, 0, 1], 2)
+621 | Fewest time slots to run tasks with a cooldown n between same tasks. | ["A","A","A","B","B","B"], n = 2 → 8  (A B _ A B _ A B) | least_interval(["A", "A", "A", "B", "B", "B"], 2) == 8
+658 | The k values closest to x in a sorted array, in order. | [1, 2, 3, 4, 5], k = 4, x = 3 → [1, 2, 3, 4] | find_closest_elements([1, 2, 3, 4, 5], 4, 3) == [1, 2, 3, 4]
+704 | Find target in a sorted array, or return -1. | [-1, 0, 3, 5, 9, 12], target = 9 → 4 | search([-1, 0, 3, 5, 9, 12], 9) == 4
+735 | Asteroids move right (+) or left (-); what's left after collisions? | [5, 10, -5] → [5, 10]  (10 destroys -5) | asteroid_collision([5, 10, -5]) == [5, 10]
+739 | For each day, how many days until a warmer one? | [73, 74, 75, 71, 69, 72, 76, 73] → [1, 1, 4, 2, 1, 1, 0, 0] | daily_temperatures([73, 74, 75, 71, 69, 72, 76, 73]) == [1, 1, 4, 2, 1, 1, 0, 0]
+875 | Slowest eating speed that finishes all piles within h hours. | piles = [3, 6, 7, 11], h = 8 → 4 | min_eating_speed([3, 6, 7, 11], 8) == 4
+876 | Return the middle node (the second one if there are two). | 1→2→3→4→5 → 3;  1→2→3→4→5→6 → 4 | middle_node(lst([1, 2, 3, 4, 5])).val == 3 and middle_node(lst([1, 2, 3, 4, 5, 6])).val == 4
+977 | Squares of a sorted array, in sorted order. | [-4, -1, 0, 3, 10] → [0, 1, 9, 16, 100] | sorted_squares([-4, -1, 0, 3, 10]) == [0, 1, 9, 16, 100]
+986 | Intersections of two sorted lists of intervals. | [[0, 2], [5, 10]] and [[1, 5], [8, 12]] → [[1, 2], [5, 5], [8, 10]] | interval_intersection([[0, 2], [5, 10]], [[1, 5], [8, 12]]) == [[1, 2], [5, 5], [8, 10]]
+987 | Tree values column by column, left to right (ties sorted by value). | [3, 9, 20, null, null, 15, 7] → [[9], [3, 15], [20], [7]] | vertical_traversal(tree([3, 9, 20, None, None, 15, 7])) == [[9], [3, 15], [20], [7]]
+994 | Minutes until every orange is rotten (rot spreads each minute), or -1. | [[2, 1, 1], [1, 1, 0], [0, 1, 1]] → 4 | oranges_rotting([[2, 1, 1], [1, 1, 0], [0, 1, 1]]) == 4
+1004 | Longest run of 1s if you may flip at most k zeros. | [1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0], k = 2 → 6 | longest_ones([1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0], 2) == 6
+1091 | Shortest path of 0s from top-left to bottom-right, 8 directions. | [[0, 1], [1, 0]] → 2;  [[0, 0, 0], [1, 1, 0], [1, 1, 0]] → 4 | shortest_path_binary_matrix([[0, 1], [1, 0]]) == 2 and shortest_path_binary_matrix([[0, 0, 0], [1, 1, 0], [1, 1, 0]]) == 4
+1143 | Length of the longest subsequence common to both strings. | "abcde" and "ace" → 3  ("ace") | longest_common_subsequence("abcde", "ace") == 3
+1249 | Remove the fewest brackets so the string is valid. | "lee(t(c)o)de)" → "lee(t(c)o)de" | min_remove_to_make_valid("lee(t(c)o)de)") == "lee(t(c)o)de"
+1762 | Indexes of buildings that can see the ocean on the right. | heights = [4, 2, 3, 1] → [0, 2, 3] | find_buildings([4, 2, 3, 1]) == [0, 2, 3]

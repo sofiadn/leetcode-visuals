@@ -38,6 +38,18 @@
   .face.backside{transform:rotateY(180deg)}
   .strip{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--c);flex:none}
   .strip em{font-style:normal;font-weight:600;letter-spacing:.02em;text-transform:none;opacity:.85}
+  .sright{display:flex;align-items:center;gap:10px}
+  .star{width:32px;height:32px;padding:0;border:0;border-radius:10px;background:rgba(255,255,255,.2);color:#fff;font-size:17px;line-height:1;display:grid;place-items:center}
+  .star:hover{background:rgba(255,255,255,.32)}
+  .star.on{background:#fff;color:#d08a12}
+  .hide{height:32px;padding:0 10px;border:0;border-radius:10px;background:rgba(255,255,255,.2);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:0;text-transform:none}
+  .hide:hover{background:rgba(255,255,255,.32)}
+  #unhideBtn{display:none}
+  #unhideBtn.has{display:inline-flex}
+  #savedBtn{display:none}
+  #savedBtn.has{display:inline-flex;align-items:center;gap:6px}
+  #savedBtn.on{background:color-mix(in srgb,#d08a12 16%,var(--surface));border-color:#d08a12;color:color-mix(in srgb,#d08a12 80%,var(--ink))}
+  .savedhint{display:inline-block;margin:8px 0 0;font-size:12.5px;font-weight:700;color:color-mix(in srgb,#d08a12 85%,var(--ink));background:color-mix(in srgb,#d08a12 13%,transparent);padding:3px 10px;border-radius:999px}
   .body{padding:22px 24px 26px;overflow-y:auto;flex:1;scrollbar-width:thin}
   .front-center{display:flex;flex-direction:column;justify-content:center}
   .bignum{font-size:15px;font-weight:800;color:color-mix(in srgb,var(--c) 75%,var(--ink));letter-spacing:.02em}
@@ -67,6 +79,9 @@
   .codebtn kbd{margin-left:6px}
   .codewrap{display:none;margin-top:10px}
   .codewrap.open{display:block}
+  .task{font-size:17px;margin:-6px 0 12px}
+  .example{font:600 14px/1.55 var(--mono);background:var(--sunken);border-radius:12px;padding:10px 14px;margin:0 0 18px;word-break:break-word}
+  .example span{display:block;font:800 11px var(--font);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
   .prompt-main{font-size:19px;font-weight:700;margin:4px 0 12px;color:color-mix(in srgb,var(--c) 70%,var(--ink))}
   .remember b{color:color-mix(in srgb,var(--c) 80%,var(--ink))}
 
@@ -88,11 +103,13 @@
     <div class="seg"><button id="deckP" class="on">Patterns<small></small></button><button id="deckQ">Problems<small></small></button></div>
     <select id="filter" aria-label="Filter cards"></select>
     <button id="shuffle">⤮ Shuffle</button>
+    <button id="savedBtn" title="Only cards you saved for later">★ <span id="savedN">0</span> saved</button>
+    <button id="unhideBtn" title="Bring back every hidden card in this deck">⊘ <span id="hiddenN">0</span> hidden · Unhide all</button>
   </div>
   <div class="meter"><div class="progress"><i id="prog"></i></div><span id="count"></span></div>
   <div class="stage" id="stage"><div class="ghost g2"></div><div class="ghost g1"></div></div>
   <div class="nav"><button class="round" id="prev" aria-label="Previous card">←</button><button id="flipBtn">Flip card</button><button class="round" id="next" aria-label="Next card">→</button></div>
-  <p class="keys">Swipe or <kbd>←</kbd> <kbd>→</kbd> to move · tap or <kbd>space</kbd> to flip · <kbd>C</kbd> shows the code</p>
+  <p class="keys">Swipe or <kbd>←</kbd> <kbd>→</kbd> to move · tap or <kbd>space</kbd> to flip · <kbd>C</kbd> code · <kbd>S</kbd> save · <kbd>H</kbd> hide</p>
 </div>
 <script src="cards-data.js"></script>
 <script src="cards-code.js"></script>
@@ -101,12 +118,21 @@
 (() => {
   const {patterns, problems} = window.CARDS;
   const CODE = window.CARD_CODE || {}, APPROACH = window.CARD_APPROACH || {}, PCODE = window.PATTERN_CODE || {};
+  const TASK = window.CARD_TASK || {}, EXAMPLE = window.CARD_EXAMPLE || {};
   const hl = window.highlightPython || (s => s);
   // problems that have a step-by-step visual on this site
   const VISUAL = {1: "two-sum.html", 3: "longest-substring.html", 11: "two-pointers.html", 15: "three-sum.html", 19: "linked-list.html",
     42: "trapping-rain-water.html", 49: "arrays-hashing.html", 56: "intervals.html", 62: "unique-paths.html", 78: "backtracking.html",
     102: "trees.html", 121: "best-time-stock.html", 198: "dp.html", 200: "graphs.html", 215: "heap-kth.html", 239: "deque.html",
-    560: "prefix-sum.html", 739: "stack.html", 875: "binary-search.html", 1249: "min-remove-parentheses.html", 1762: "ocean-view.html"};
+    560: "prefix-sum.html", 739: "stack.html", 875: "binary-search.html", 1249: "min-remove-parentheses.html", 1762: "ocean-view.html",
+    862: "shortest-subarray.html", 1143: "lcs.html"};
+  // pattern cards whose pattern has a visual on this site
+  const PVISUAL = {"Hashing: seen before?": "two-sum.html", "Hashing: count & group": "arrays-hashing.html", "Prefix sums": "prefix-sum.html",
+    "Two pointers: opposite ends": "two-pointers.html", "Sliding window: grow & shrink": "longest-substring.html", "Sliding window: fixed size k": "deque.html",
+    "Binary search on the answer": "binary-search.html", "Linked list basics": "linked-list.html", "Stack: matching & simulation": "min-remove-parentheses.html",
+    "Monotonic stack": "stack.html", "Heap / top k": "heap-kth.html", "Intervals": "intervals.html", "Tree DFS (recursion)": "nested-list.html",
+    "Tree BFS (level order)": "trees.html", "Graph / grid BFS & DFS": "graphs.html", "Backtracking": "backtracking.html", "1-D DP": "dp.html",
+    "Running best (Kadane)": "best-time-stock.html", "2-D DP": "lcs.html"};
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const DIFF = {EASY: "var(--easy)", MEDIUM: "var(--medium)", HARD: "var(--hard)"};
   const title = s => s.toLowerCase().replace(/(^|[\s/&-])(\w)/g, (m, a, b) => a + b.toUpperCase());
@@ -114,7 +140,46 @@
   $("deckP").querySelector("small").textContent = patterns.length;
   $("deckQ").querySelector("small").textContent = problems.length;
 
-  let deck = "patterns", filter = "all", shuffled = false, list = [], idx = 0, flipped = false;
+  let deck = "patterns", filter = "all", shuffled = false, list = [], idx = 0, flipped = false, savedOnly = false;
+  // ---- save for later (kept in this browser) ----
+  const KEY = "lv-saved-v1";
+  let saved = new Set(); try { saved = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+  const idOf = c => deck === "patterns" ? "p:" + c.title : "q:" + c.num;
+  const starBtn = c => `<button class="star${saved.has(idOf(c)) ? " on" : ""}" type="button" aria-label="Save for later" title="Save for later (S)">${saved.has(idOf(c)) ? "★" : "☆"}</button>`;
+  // ---- remember the current card in the address, so visuals can link back ----
+  const stateHash = () => list[idx] ? `#deck=${deck}&card=${encodeURIComponent(idOf(list[idx]))}` : "";
+  const withBack = page => `${page}?back=${encodeURIComponent("cards.html" + stateHash() + "&side=back")}`;
+  // ---- hide cards you're done with (kept in this browser) ----
+  const HKEY = "lv-hidden-v1";
+  let hidden = new Set(); try { hidden = new Set(JSON.parse(localStorage.getItem(HKEY) || "[]")); } catch (e) {}
+  const hideBtn = `<button class="hide" type="button" title="Hide this card (H)">⊘ Hide</button>`;
+  const saveHidden = () => { try { localStorage.setItem(HKEY, JSON.stringify([...hidden])); } catch (e) {} };
+  function deckHidden() { const src = deck === "patterns" ? patterns : problems; return src.filter(c => hidden.has(idOf(c))).length; }
+  function refreshHiddenBtn() { const n = deckHidden(); $("hiddenN").textContent = n; $("unhideBtn").classList.toggle("has", n > 0); }
+  function hideCurrent() {
+    const c = list[idx]; if (!c || !cardEl) return;
+    hidden.add(idOf(c)); saveHidden(); refreshHiddenBtn();
+    const el = cardEl; el.classList.add("anim"); el.style.transform = "translateY(-30px) scale(.9)"; el.style.opacity = "0";
+    list.splice(idx, 1);
+    if (idx >= list.length) idx = 0;
+    setTimeout(() => render(list.length ? 1 : 0), 180);
+  }
+  function unhideAll() {
+    const src = deck === "patterns" ? patterns : problems;
+    const current = list[idx];
+    src.forEach(c => hidden.delete(idOf(c))); saveHidden();
+    buildList(); if (current) idx = Math.max(0, list.indexOf(current)); render(); refreshHiddenBtn();
+  }
+  function deckSaved() { const src = deck === "patterns" ? patterns : problems; return src.filter(c => saved.has(idOf(c))).length; }
+  function refreshSavedBtn() { const n = deckSaved(); $("savedN").textContent = n; $("savedBtn").classList.toggle("has", n > 0 || savedOnly); $("savedBtn").classList.toggle("on", savedOnly); }
+  function toggleSave() {
+    const c = list[idx]; if (!c) return;
+    const id = idOf(c);
+    saved.has(id) ? saved.delete(id) : saved.add(id);
+    try { localStorage.setItem(KEY, JSON.stringify([...saved])); } catch (e) {}
+    cardEl.querySelectorAll(".star").forEach(b => { b.classList.toggle("on", saved.has(id)); b.textContent = saved.has(id) ? "★" : "☆"; });
+    refreshSavedBtn();
+  }
 
   function buildFilter() {
     const opts = deck === "patterns" ? ["all", ...new Set(patterns.map(p => p.category))] : ["all", "EASY", "MEDIUM", "HARD"];
@@ -123,7 +188,7 @@
   }
   function buildList() {
     const src = deck === "patterns" ? patterns : problems;
-    list = src.filter(c => filter === "all" || (deck === "patterns" ? c.category : c.difficulty) === filter);
+    list = src.filter(c => (filter === "all" || (deck === "patterns" ? c.category : c.difficulty) === filter) && (!savedOnly || saved.has(idOf(c))) && !hidden.has(idOf(c)));
     if (shuffled) for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
     idx = 0;
   }
@@ -132,22 +197,25 @@
 
   function faces(c) {
     if (deck === "patterns") {
-      const strip = `<div class="strip">${esc(c.category)}<em>pattern</em></div>`;
+      const strip = `<div class="strip">${esc(c.category)}<span class="sright"><em>pattern</em>${hideBtn}${starBtn(c)}</span></div>`;
       return [`${strip}<div class="body"><div class="title">${esc(c.title)}</div>
           <div class="label">Use when</div><div class="callout">${esc(c.use)}</div>
           <div class="label">Problems on your list</div><div class="pchips">${chips(c.problems)}</div></div>`,
         `${strip}<div class="body"><div class="backtitle">${esc(c.title)}</div>
           <pre class="code">${hl(PCODE[c.title] || c.code)}</pre>
-          <p class="remember"><b>Remember:</b> ${esc(c.remember)}</p></div>`, c.color];
+          <p class="remember"><b>Remember:</b> ${esc(c.remember)}</p>
+          ${PVISUAL[c.title] ? `<p style="margin:14px 0 0"><a class="visual" href="${withBack(PVISUAL[c.title])}">▶ See it animated</a></p>` : ""}</div>`, c.color];
     }
     const v = VISUAL[c.num], code = CODE[c.num];
-    const strip = `<div class="strip">${esc(c.difficulty)}<em>#${c.num}</em></div>`;
+    const strip = `<div class="strip">${esc(c.difficulty)}<span class="sright"><em>#${c.num}</em>${hideBtn}${starBtn(c)}</span></div>`;
     return [`${strip}<div class="body front-center"><div class="bignum">PROBLEM #${c.num}</div><div class="title">${esc(c.title)}</div>
+        ${TASK[c.num] ? `<p class="task">${esc(TASK[c.num])}</p>` : ""}
+        ${EXAMPLE[c.num] ? `<div class="example"><span>Example</span>${esc(EXAMPLE[c.num])}</div>` : ""}
         <div class="prompt-main">Say your approach in 1–2 sentences.</div><div class="prompts"><span>Pattern?</span><span>Time &amp; space?</span><span>Edge cases?</span></div></div>`,
-      `${strip}<div class="body"><div class="small">#${c.num} ${esc(c.title)}</div>
+      `${strip}<div class="body"><div class="small">#${c.num} ${esc(c.title)}${EXAMPLE[c.num] ? ` · <span style="font-family:var(--mono);font-weight:600">${esc(EXAMPLE[c.num])}</span>` : ""}</div>
         <div class="say">Approach</div>
         <p class="approach">${esc(APPROACH[c.num] || c.idea)}</p>
-        <div class="facts"><span class="pattern" style="margin:0">${esc(c.pattern)}</span><span class="cx">${esc(c.complexity)}</span>${v ? `<a class="visual" href="${v}">▶ See it animated</a>` : ""}</div>
+        <div class="facts"><span class="pattern" style="margin:0">${esc(c.pattern)}</span><span class="cx">${esc(c.complexity)}</span>${v ? `<a class="visual" href="${withBack(v)}">▶ See it animated</a>` : ""}</div>
         ${APPROACH[c.num] ? `<p class="notes"><b>Notes:</b> ${esc(c.idea)}</p>` : ""}
         ${code ? `<button class="codebtn" type="button"><span>Show code</span><span><kbd>C</kbd></span></button><div class="codewrap"><pre class="code">${hl(code)}</pre></div>` : ""}</div>`, DIFF[c.difficulty]];
   }
@@ -159,7 +227,7 @@
     const c = list[idx];
     const el = document.createElement("div");
     el.className = "fc";
-    if (!c) el.innerHTML = `<div class="flipper"><div class="face"><div class="body front-center"><p>No cards match this filter.</p></div></div></div>`;
+    if (!c) el.innerHTML = `<div class="flipper"><div class="face"><div class="body front-center"><p>${savedOnly ? "No saved cards here yet. Tap ☆ on a card to save it for later." : deckHidden() ? "Every card here is hidden. Use “Unhide all” above to bring them back." : "No cards match this filter."}</p></div></div></div>`;
     else {
       const [f, b, color] = faces(c);
       el.style.setProperty("--c", color);
@@ -174,8 +242,11 @@
     }
     const btn = el.querySelector(".codebtn");
     if (btn) btn.addEventListener("click", e => { e.stopPropagation(); toggleCode(); });
+    el.querySelectorAll(".star").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); toggleSave(); }));
+    el.querySelectorAll(".hide").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); hideCurrent(); }));
     attachDrag(el);
     $("count").textContent = list.length ? `${idx + 1} / ${list.length}` : "0 / 0";
+    if (list[idx]) history.replaceState(null, "", stateHash());
     $("prog").style.width = list.length ? `${((idx + 1) / list.length) * 100}%` : "0";
     document.querySelectorAll(".ghost").forEach((g, k) => g.style.display = list.length > 2 - k ? "" : "none");
   }
@@ -201,7 +272,7 @@
   function attachDrag(el) {
     let startX = 0, startY = 0, dx = 0, dragging = false, moved = false, id = null;
     el.addEventListener("pointerdown", e => {
-      if (e.target.closest("a, .codebtn, .codewrap")) return;
+      if (e.target.closest("a, .codebtn, .codewrap, .star, .hide")) return;
       dragging = true; moved = false; dx = 0; startX = e.clientX; startY = e.clientY; id = e.pointerId;
       el.classList.remove("anim");
     });
@@ -225,12 +296,14 @@
   function setDeck(d) {
     deck = d; filter = "all";
     $("deckP").classList.toggle("on", d === "patterns"); $("deckQ").classList.toggle("on", d === "problems");
-    buildFilter(); buildList(); render();
+    buildFilter(); buildList(); render(); refreshSavedBtn(); refreshHiddenBtn();
   }
   $("deckP").onclick = () => setDeck("patterns");
   $("deckQ").onclick = () => setDeck("problems");
   $("filter").onchange = e => { filter = e.target.value; buildList(); render(); };
   $("shuffle").onclick = () => { shuffled = !shuffled; $("shuffle").classList.toggle("on", shuffled); buildList(); render(); };
+  $("unhideBtn").onclick = unhideAll;
+  $("savedBtn").onclick = () => { savedOnly = !savedOnly; buildList(); render(); refreshSavedBtn(); };
   $("prev").onclick = () => go(-1);
   $("next").onclick = () => go(1);
   $("flipBtn").onclick = flip;
@@ -241,8 +314,25 @@
     else if (e.key === "ArrowLeft") go(-1);
     else if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); }
     else if (e.key === "c" || e.key === "C") toggleCode();
+    else if (e.key === "s" || e.key === "S") toggleSave();
+    else if (e.key === "h" || e.key === "H") hideCurrent();
   });
-  setDeck("patterns");
+  // open the card named in the address (e.g. coming back from a visual)
+  function openFromAddress(hash = location.hash) {
+    const want = new URLSearchParams(hash.slice(1));
+    const wantDeck = want.get("deck") === "problems" ? "problems" : "patterns";
+    if (wantDeck !== deck || !list.length) setDeck(wantDeck);
+    let at = list.findIndex(c => idOf(c) === want.get("card"));
+    if (at < 0 && want.get("card")) { filter = "all"; savedOnly = false; buildFilter(); buildList(); refreshSavedBtn(); at = list.findIndex(c => idOf(c) === want.get("card")); }
+    if (at >= 0 && at !== idx) { idx = at; }
+    render();
+    if (at >= 0 && want.get("side") === "back") { cardEl.querySelector(".flipper").style.transition = "none"; flip();
+      requestAnimationFrame(() => requestAnimationFrame(() => { cardEl.querySelector(".flipper").style.transition = ""; })); }
+  }
+  const startHash = location.hash;          // read before the first render rewrites it
+  setDeck(new URLSearchParams(startHash.slice(1)).get("deck") === "problems" ? "problems" : "patterns");
+  openFromAddress(startHash);
+  window.addEventListener("hashchange", () => openFromAddress());
 })();
 </script>
 </body>

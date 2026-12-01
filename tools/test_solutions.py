@@ -103,6 +103,8 @@ def _():
     h = lst([1, 2, 3, 4]); g.reorder_list(h); eq(vals(h), [1, 4, 2, 3], "143b")
     c = g.LRUCache(2); c.put(1, 1); c.put(2, 2); eq(c.get(1), 1, "146"); c.put(3, 3); eq(c.get(2), -1, "146b"); c.put(4, 4)
     eq((c.get(1), c.get(3), c.get(4)), (-1, 3, 4), "146c")
+    c = g.LRUCacheFromScratch(2); c.put(1, 1); c.put(2, 2); eq(c.get(1), 1, "146d"); c.put(3, 3); eq(c.get(2), -1, "146e"); c.put(4, 4)
+    eq((c.get(1), c.get(3), c.get(4)), (-1, 3, 4), "146f"); c.put(3, 30); eq(c.get(3), 30, "146g")
     eq(g.eval_rpn(["10", "6", "9", "3", "+", "-11", "*", "/", "*", "17", "+", "5", "+"]), 22, "150")
     eq(g.max_product([2, 3, -2, 4]), 6, "152"); eq(g.max_product([-2, 3, -4]), 24, "152b")
     s = g.MinStack(); s.push(-2); s.push(0); s.push(-3); eq(s.getMin(), -3, "155"); s.pop(); eq((s.top(), s.getMin()), (0, -2), "155b")
@@ -164,4 +166,16 @@ def _():
 # every card number must have exactly one block
 blocks = re.findall(r"^# --- (\d+)$", src, re.M)
 for fn in T: fn()
-print(f"OK: {len(blocks)} solution blocks, all tests passed")
+# every flashcard example must be correct: run its check against the solutions
+env = dict(ns, lst=lst, vals=vals, tree=tree)
+examples = 0
+for line in (HERE / "examples.txt").read_text().splitlines():
+    if not line.strip() or line.startswith("#"):
+        continue
+    num, task, shown, check = [part.strip() for part in line.split(" | ")]
+    assert num in blocks, f"example for unknown problem {num}"
+    if check != "SKIP":
+        assert eval(check, env), f"example for {num} is wrong: {check}"
+    examples += 1
+assert examples == len(blocks), f"{examples} examples for {len(blocks)} problems"
+print(f"OK: {len(blocks)} solution blocks, all tests passed; {examples} card examples checked")

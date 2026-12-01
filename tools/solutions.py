@@ -642,22 +642,68 @@ def reorder_list(head):
         first, second = first_next, second_next
 
 # --- 146
+# Version 1: OrderedDict, a dict that also remembers the ORDER keys were added.
+#   move_to_end(key)       -> moves key to the back  = "most recently used"
+#   popitem(last=False)    -> removes the front key  = "least recently used"
 class LRUCache:
     def __init__(self, capacity):
         self.capacity = capacity
-        self.cache = OrderedDict()             # oldest first, newest last
+        self.cache = OrderedDict()             # front = oldest, back = newest
 
     def get(self, key):
         if key not in self.cache:
             return -1
-        self.cache.move_to_end(key)            # mark as most recently used
+        self.cache.move_to_end(key)            # just used: move to the back
         return self.cache[key]
 
     def put(self, key, value):
-        self.cache[key] = value
-        self.cache.move_to_end(key)
+        self.cache[key] = value                # add or update
+        self.cache.move_to_end(key)            # just used: move to the back
         if len(self.cache) > self.capacity:
-            self.cache.popitem(last=False)     # evict least recently used
+            self.cache.popitem(last=False)     # too full: drop the front (oldest)
+
+
+# Version 2: what OrderedDict does for you, built by hand.
+# A dict finds a node in O(1); a doubly linked list keeps the usage order
+# and can unlink / relink any node in O(1).
+class Node:
+    def __init__(self, key=0, value=0):
+        self.key, self.value = key, value
+        self.prev = self.next = None
+
+class LRUCacheFromScratch:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.node_for = {}                     # key -> its node in the list
+        self.oldest = Node()                   # dummy at the front
+        self.newest = Node()                   # dummy at the back
+        self.oldest.next, self.newest.prev = self.newest, self.oldest
+
+    def _unlink(self, node):
+        node.prev.next, node.next.prev = node.next, node.prev
+
+    def _add_as_newest(self, node):
+        last = self.newest.prev
+        last.next = node; node.prev = last
+        node.next = self.newest; self.newest.prev = node
+
+    def get(self, key):
+        if key not in self.node_for:
+            return -1
+        node = self.node_for[key]
+        self._unlink(node); self._add_as_newest(node)    # just used
+        return node.value
+
+    def put(self, key, value):
+        if key in self.node_for:
+            self._unlink(self.node_for[key])
+        node = Node(key, value)
+        self.node_for[key] = node
+        self._add_as_newest(node)
+        if len(self.node_for) > self.capacity:
+            least_recent = self.oldest.next
+            self._unlink(least_recent)
+            del self.node_for[least_recent.key]
 
 # --- 150
 def eval_rpn(tokens):

@@ -27,6 +27,16 @@
   }
   window.highlightPython = highlight;
   document.querySelectorAll(".card pre, pre.py").forEach(pre => { pre.innerHTML = highlight(pre.textContent); });
+  // came here from a flashcard? offer the way back to that exact card
+  const back = new URLSearchParams(location.search).get("back");
+  if (back && /^cards\.html(#[\w=&%:.\-()?!,' ]*)?$/.test(back)) {
+    const wrap = document.querySelector(".wrap");
+    if (wrap) {
+      const bar = document.createElement("a");
+      bar.className = "backcard"; bar.href = back; bar.textContent = "← Back to your flashcard";
+      wrap.prepend(bar);
+    }
+  }
   const here = location.pathname.split("/").pop() || "index.html";
   document.querySelectorAll(".topbar nav a").forEach(a => {
     const href = a.getAttribute("href");
