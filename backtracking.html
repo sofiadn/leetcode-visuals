@@ -7,96 +7,161 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>
+  .trace{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:10px 0;font:13px/1.7 var(--mono);overflow-x:auto}
+  .trace,.trace *{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+  .trace .ln{display:grid;grid-template-columns:34px 1fr;padding:0 12px 0 0;white-space:pre;border-left:4px solid transparent}
+  .trace .ln i{font-style:normal;color:#5d6475;text-align:right;padding-right:12px;user-select:none}
+  .trace .ln.on{background:rgba(110,147,255,.22);border-left-color:#6e93ff}
+  .trace .ln.on.green{background:rgba(60,207,142,.2);border-left-color:#3ccf8e}
+  .trace .ln.on.red{background:rgba(255,107,90,.22);border-left-color:#ff6b5a}
+  .trace .ln.on i{color:#e6e8ee}
+  .frames{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+  .frame{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);font-size:14px}
+  .frame b{font-family:var(--mono);font-size:13.5px}
+  .frame span{color:var(--muted);font-size:13px}
+  .frame.top{border-color:var(--theme);background:color-mix(in srgb,var(--theme) 9%,var(--surface))}
+  .bagrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:38px}
+  .tok.out{background:var(--red);border-color:var(--red);color:var(--onc);text-decoration:line-through}
+  .legend-lines{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .legend-lines code{font-family:var(--mono);font-size:12.5px;background:var(--sunken);padding:1px 5px;border-radius:5px;color:var(--ink)}
+</style>
 </head>
 <body style="--theme:#6a3fa0">
 <header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span><span class="name">LeetCode Visuals</span></a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a><a href="revise.html" class="revise-link">★ Revise<b class="rcount"></b></a></nav></div></header>
 <div class="wrap">
   <p class="eyebrow">Backtracking · <a href="https://leetcode.com/problems/subsets/">LC 78 Subsets</a></p>
   <h1>Every way to pack a bag from {1, 2, 3}</h1>
-  <p class="intro">Walk past the items one at a time and make a yes/no choice for each: <b>take it</b> or <b>skip it</b>. Go deep down one path until every item is decided, write down the bag, then <b>back up</b> (undo the last choice) and try the other branch.</p>
+  <p class="intro">For each item we make one decision: <b>take it</b> or <b>skip it</b>. The function <code>decide(index)</code> makes the decision for item <code>nums[index]</code>: it tries taking it (<code>append</code>), explores everything after that, <b>undoes</b> the take (<code>pop</code>), then tries skipping it. Watch the highlighted line of code, the call stack and the tree move together.</p>
   <div class="stage" id="stage"></div>
   <div class="controls" id="controls"></div>
   <div class="main">
-    <div class="panel"><h2>Current path and results</h2><div id="state"></div></div>
+    <div class="panel"><h2>The code, line by line</h2>
+      <div class="trace" id="trace"></div>
+      <p class="legend-lines">Line 5 <code>append</code> = take · line 6 <code>decide</code> = go deeper · line 7 <code>pop</code> = undo · line 8 <code>decide</code> = skip</p>
+      <p class="lbl" style="margin-top:14px">Call stack (the running call is on top)</p>
+      <div class="frames" id="frames"></div>
+    </div>
     <div class="panel">
       <h2>What's happening</h2>
       <div class="msg" id="msg"></div>
+      <p class="lbl">bag (the shared path list)</p>
+      <div class="bagrow" id="bag"></div>
+      <p class="lbl">subsets recorded</p>
+      <div id="recorded"></div>
       <div class="result" id="result"></div>
       <div class="key">
-        <span><i class="sw" style="background:var(--blue)"></i>where we are now</span>
-        <span><i class="sw" style="border:2px solid var(--ink)"></i>visited</span>
-        <span><i class="sw" style="background:var(--green)"></i>complete bag recorded</span>
-        <span><i class="sw" style="background:var(--red)"></i>backing up</span>
+        <span><i class="sw" style="background:var(--blue)"></i>running now / taking</span>
+        <span><i class="sw" style="background:var(--red)"></i>undo (pop)</span>
+        <span><i class="sw" style="background:var(--green)"></i>bag recorded</span>
+        <span><i class="sw" style="border:2px solid var(--theme)"></i>calls still waiting</span>
       </div>
     </div>
   </div>
   <div class="cards">
-    <div class="card"><h3>The trick</h3><p>Choose → explore → <b>un-choose</b>. One shared <code>path</code> list is appended before recursing and popped after, so each branch starts clean. n items mean 2ⁿ leaves, so O(n · 2ⁿ) total.</p></div>
-    <div class="card"><h3>When to reach for it</h3><p>"Generate all…" Permutations (46) chooses which unused item goes next. Combination Sum (39) and Palindrome Partitioning (131) prune bad branches early. N-Queens (51) undoes a queen placement on backtrack.</p></div>
+    <div class="card"><h3>Choose, explore, un-choose</h3><p>The bag is <b>one shared list</b>. <code>append</code> makes a choice, the recursive call explores everything that follows from it, and <code>pop</code> undoes the choice, so the bag is back to how it was before trying the other option. Forget the <code>pop</code> and every later subset would still contain old items.</p></div>
+    <div class="card"><h3>Why save a copy?</h3><p><code>subsets.append(bag[:])</code> saves a <b>copy</b>. Saving <code>bag</code> itself would store the same list 8 times, and since we pop everything at the end, they would all end up empty. n items → 2ⁿ leaves, so O(n · 2ⁿ) total.</p></div>
     <div class="card"><h3>Python</h3><pre>subsets, bag = [], []
+
 def decide(index):
     if index == len(nums):
-        subsets.append(bag[:])     # every item decided
+        subsets.append(bag[:])     # every item decided: save a copy
         return
     bag.append(nums[index])        # take it
-    decide(index + 1)
-    bag.pop()                      # undo
+    decide(index + 1)              # go deeper
+    bag.pop()                      # undo the take
     decide(index + 1)              # skip it
+
 decide(0)
 return subsets</pre></div>
   </div>
 </div>
 <script src="stepper.js"></script>
+<script src="site.js"></script>
 <script>
 (() => {
   const nums = [1, 2, 3], N = nums.length;
   const EXPECTED = [[1, 2, 3], [1, 2], [1, 3], [1], [2, 3], [2], [3], []];
+  const CODE = [
+    "def decide(index):",
+    "    if index == len(nums):",
+    "        subsets.append(bag[:])   # save a copy",
+    "        return",
+    "    bag.append(nums[index])      # take it",
+    "    decide(index + 1)            # go deeper",
+    "    bag.pop()                    # undo the take",
+    "    decide(index + 1)            # skip it",
+  ];
+  const fmt = a => a.length ? "{" + a.join(", ") + "}" : "{ }";
   // decision tree in heap layout: left child = take, right child = skip
-  const steps = [], res = [], path = [], visited = new Set(), leaves = new Set(), label = {};
-  const snap = (node, msg, tone, extra = {}) => steps.push(Object.assign({node, msg, tone, path: path.slice(), visited: new Set(visited),
-    leaves: new Set(leaves), res: res.map(r => r.slice())}, extra));
-  const fmt = a => a.length ? a.join(",") : "∅";
+  const label = {};
+  (function lab(i, node, p) { label[node] = p.length ? p.join(",") : "∅"; if (i < N) { lab(i + 1, 2 * node + 1, [...p, nums[i]]); lab(i + 1, 2 * node + 2, p); } })(0, 0, []);
 
-  function dfs(i, node) {
-    visited.add(node); label[node] = fmt(path);
-    if (i === N) {
-      res.push(path.slice()); leaves.add(node);
-      snap(node, `All ${N} items decided. Record the bag {${path.join(", ")}}${path.length ? "" : " (empty)"}.`, "green");
+  const steps = [], subsets = [], bag = [], stack = [], visited = new Set(), leaves = new Set();
+  const snap = (lines, msg, tone, extra = {}) => steps.push(Object.assign({
+    lines, msg, tone, bag: bag.slice(), subsets: subsets.map(s => s.slice()),
+    stack: stack.map(f => ({...f})), node: stack.length ? stack[stack.length - 1].node : null,
+    visited: new Set(visited), leaves: new Set(leaves)}, extra));
+
+  function decide(index, node) {
+    stack.push({index, node, line: 1}); visited.add(node);
+    const top = stack[stack.length - 1];
+    if (index === N) {
+      snap([0, 1], `decide(${index}) is called with bag ${fmt(bag)}. index == ${N}, so all ${N} items have been decided.`, "blue");
+      subsets.push(bag.slice()); leaves.add(node); top.line = 3;
+      snap([2, 3], `Record a copy of the bag: ${fmt(bag)}. Then return to decide(${index - 1}), which is waiting for this call to finish.`, "green");
+      stack.pop();
       return;
     }
-    path.push(nums[i]);
-    snap(node, `At bag {${path.slice(0, -1).join(", ")}}, deciding on ${nums[i]}: take it. Bag is now {${path.join(", ")}}.`, "blue", {going: 2 * node + 1});
-    dfs(i + 1, 2 * node + 1);
-    path.pop();
-    snap(node, `Back up to bag {${path.join(", ")}}: undo taking ${nums[i]}. Now try the other branch: skip ${nums[i]}.`, "red", {going: 2 * node + 2});
-    dfs(i + 1, 2 * node + 2);
+    snap([0, 1], `decide(${index}) is called with bag ${fmt(bag)}. index ${index} < ${N}, so item ${nums[index]} still needs a decision.`, "blue");
+    top.line = 5; bag.push(nums[index]);
+    snap([4], `Take ${nums[index]}: bag.append(${nums[index]}). The bag is now ${fmt(bag)}.`, "blue", {added: bag.length - 1});
+    top.line = 6;
+    snap([5], `Go deeper with ${nums[index]} in the bag: call decide(${index + 1}). decide(${index}) pauses here until that call returns.`, "blue", {going: 2 * node + 1});
+    decide(index + 1, 2 * node + 1);
+    top.line = 7;
+    snap([6], `Back in decide(${index}). Undo the take: bag.pop() removes ${nums[index]}.`, "red", {removed: bag.length - 1});
+    bag.pop();
+    top.line = 8;
+    snap([7], `The bag is back to ${fmt(bag)}. Now the other choice, skip ${nums[index]}: call decide(${index + 1}) with the same bag.`, "blue", {going: 2 * node + 2});
+    decide(index + 1, 2 * node + 2);
+    snap([7], `decide(${index}) has tried both choices for ${nums[index]} (take and skip), so it's finished.` +
+         (index ? ` Return to decide(${index - 1}).` : " This was the very first call, so we're done."), "", {finishing: true});
+    stack.pop();
   }
-  // initial snapshot before anything
-  steps.push({node: null, msg: "Start with an empty bag at the top of the decision tree. Each level decides one item: left = take, right = skip.", tone: "",
-    path: [], visited: new Set(), leaves: new Set(), res: []});
-  // labels of all nodes for display
-  (function lab(i, node, p) { label[node] = fmt(p); if (i < N) { lab(i + 1, 2 * node + 1, [...p, nums[i]]); lab(i + 1, 2 * node + 2, p); } })(0, 0, []);
-  dfs(0, 0);
-  snap(null, `Done! All ${res.length} = 2³ subsets found.`, "green", {result: res.map(r => SV.tok(`{${r.join(",")}}`, "green")).join("")});
+  steps.push({lines: [], msg: "Start: the bag is empty and nothing has been recorded. We'll call decide(0) to decide about item 1.", tone: "",
+    bag: [], subsets: [], stack: [], node: null, visited: new Set(), leaves: new Set()});
+  decide(0, 0);
+  steps.push(Object.assign({}, steps[steps.length - 1], {lines: [], stack: [], node: null, tone: "green", finishing: false,
+    msg: `Done! All ${subsets.length} = 2³ subsets are recorded.`,
+    result: `Answer: ${subsets.map(s => SV.tok(fmt(s), "green")).join("")}`}));
 
+  const hl = window.highlightPython || (s => s);
   function draw(s) {
-    const count = 2 ** (N + 1) - 1;
-    document.getElementById("stage").innerHTML = SV.tree({count, depth: N + 1, W: 660, gap: 72, r: 24, font: 13,
-      edge: p => p % 2 ? `+${nums[Math.floor(Math.log2(p + 1)) - 1]}` : "skip",
+    const onStack = new Set(s.stack.map(f => f.node));
+    document.getElementById("stage").innerHTML = SV.tree({count: 2 ** (N + 1) - 1, depth: N + 1, W: 660, gap: 72, r: 24, font: 13,
+      edge: p => p % 2 ? `take ${nums[Math.floor(Math.log2(p + 1)) - 1]}` : "skip",
       node: p => {
-        const C = SV.C(s.tone);
-        if (p === s.node) return {label: label[p], fill: C, stroke: C, text: "var(--onc)"};
+        const C = SV.C(s.tone || "blue");
+        if (p === s.node) return {label: label[p], fill: s.finishing ? "var(--grey)" : C, stroke: s.finishing ? "var(--grey)" : C, text: "var(--onc)"};
         if (s.leaves.has(p)) return {label: label[p], fill: "var(--greenfill)", stroke: "var(--green)"};
+        if (onStack.has(p)) return {label: label[p], stroke: "var(--theme)", edgeColor: "var(--theme)"};
         if (s.visited.has(p)) return {label: label[p], stroke: "var(--ink)"};
+        if (p === s.going) return {label: label[p], stroke: "var(--blue)", dash: true};
         return {label: label[p], stroke: "var(--line)", text: "var(--muted)"};
       }});
-    document.getElementById("state").innerHTML =
-      `<p class="lbl">current path (bag)</p><div>${s.path.length ? s.path.map(v => SV.tok(v, "blue")).join("") : '<span class="lbl">(empty)</span>'}</div>` +
-      `<p class="lbl">subsets recorded (${s.res.length} of ${2 ** N})</p><div>${s.res.length ? s.res.map(r => SV.tok(`{${r.join(",")}}`, "green")).join("") : '<span class="lbl">none yet</span>'}</div>`;
+    document.getElementById("trace").innerHTML = CODE.map((line, k) =>
+      `<div class="ln${s.lines.includes(k) ? " on " + (s.tone || "") : ""}"><i>${k + 1}</i><span>${hl(line)}</span></div>`).join("");
+    const where = {1: "starting", 3: "returning", 5: "taking (line 5)", 6: "paused on line 6, exploring the take", 7: "undoing (line 7)", 8: "paused on line 8, exploring the skip"};
+    document.getElementById("frames").innerHTML = s.stack.length ? s.stack.slice().reverse().map((f, k) =>
+      `<div class="frame${k === 0 ? " top" : ""}"><b>decide(${f.index})</b><span>${k === 0 ? "running" : where[f.line] || ""}</span></div>`).join("")
+      : `<span class="lbl">(no calls running)</span>`;
+    const bagToks = s.bag.map((v, k) => SV.tok(v, k === s.removed ? "out" : k === s.added ? "blue" : "")).join("");
+    document.getElementById("bag").innerHTML = bagToks || `<span class="lbl" style="margin:0">{ } empty</span>`;
+    document.getElementById("recorded").innerHTML = s.subsets.length ? s.subsets.map(r => SV.tok(fmt(r), "green")).join("") : `<span class="lbl">none yet</span>`;
   }
-  SV.run({steps, draw, expected: EXPECTED, actual: res});
+  SV.run({steps, draw, expected: EXPECTED, actual: subsets});
 })();
 </script>
-<script src="site.js"></script>
 </body>
 </html>
