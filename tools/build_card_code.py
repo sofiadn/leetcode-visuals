@@ -10,8 +10,8 @@ code = {int(num): body.strip("\n") for num, body in zip(parts[1::2], parts[2::2]
 approach = {}
 for line in (root / "tools" / "approaches.txt").read_text().splitlines():
     if line.strip() and not line.startswith("#"):
-        num, text = line.split("|", 1)
-        approach[int(num)] = text.strip()
+        num, idea, steps = [part.strip() for part in line.split(" | ")]
+        approach[int(num)] = {"idea": idea, "steps": [step.strip() for step in steps.split(" ; ")]}
 assert set(code) == set(approach), ("mismatch", set(code) ^ set(approach))
 import importlib.util
 spec = importlib.util.spec_from_file_location("pattern_code", root / "tools" / "pattern_code.py")

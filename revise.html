@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revise list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  :root{--easy:#169a5a;--medium:#d08a12;--hard:#d64535}
+  .wrap{max-width:860px}
+  .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:20px}
+  .head h1{margin:0}
+  .head p{margin:4px 0 0;color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;font-weight:700;text-decoration:none;font-size:14.5px;background:var(--accent);color:var(--on-accent)}
+  .btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+  h2{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+  h2 .btn{text-transform:none;letter-spacing:0;font-size:13.5px;padding:8px 13px;white-space:nowrap}
+  .list{display:grid;gap:10px}
+  .item{display:grid;grid-template-columns:6px 1fr auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  .item .bar{background:var(--c)}
+  .item .in{padding:12px 16px;min-width:0}
+  .item .meta{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 75%,var(--ink))}
+  .item .t{font-size:17px;font-weight:800;margin:2px 0 4px}
+  .item .d{font-size:14px;color:var(--muted);margin:0}
+  .item .ex{font:600 12.5px/1.5 var(--mono);color:var(--muted);margin:4px 0 0;word-break:break-word}
+  .item .act{display:flex;flex-direction:column;gap:6px;justify-content:center;padding:12px 14px 12px 0}
+  .item .act a,.item .act button{font-size:13px;font-weight:700;padding:6px 12px;border-radius:9px;text-decoration:none;text-align:center;white-space:nowrap}
+  .item .act a{background:var(--accent-soft);color:var(--accent)}
+  .item .act button{background:transparent;color:var(--muted)}
+  .empty{background:var(--surface);border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted)}
+  @media (max-width:600px){.item{grid-template-columns:6px 1fr}.item .act{flex-direction:row;flex-wrap:wrap;padding:0 16px 12px;grid-column:2}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span><span class="name">LeetCode Visuals</span></a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a><a href="revise.html" class="revise-link">★ Revise<b class="rcount"></b></a></nav></div></header>
+<div class="wrap">
+  <div class="head">
+    <div><h1>Revise list</h1><p>Everything you starred ☆ on the flashcards, in one place. Saved in this browser.</p></div>
+  </div>
+  <div id="out"></div>
+</div>
+<script src="cards-data.js"></script>
+<script src="cards-code.js"></script>
+<script src="card-links.js"></script>
+<script>
+(() => {
+  const {patterns, problems} = window.CARDS;
+  const TASK = window.CARD_TASK || {}, EXAMPLE = window.CARD_EXAMPLE || {};
+  const VISUAL = window.CARD_VISUAL || {}, PVISUAL = window.PATTERN_VISUAL || {};
+  const DIFF = {EASY: "var(--easy)", MEDIUM: "var(--medium)", HARD: "var(--hard)"};
+  const KEY = "lv-saved-v1";
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const load = () => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) { return new Set(); } };
+  const cardLink = (deck, id) => `cards.html#deck=${deck}&card=${encodeURIComponent(id)}`;
+  const back = (deck, id) => encodeURIComponent(cardLink(deck, id) + "&side=back");
+
+  function draw() {
+    const saved = load();
+    const ps = patterns.filter(p => saved.has("p:" + p.title));
+    const qs = problems.filter(q => saved.has("q:" + q.num));
+    const out = document.getElementById("out");
+    if (!ps.length && !qs.length) {
+      out.innerHTML = `<div class="empty"><p style="font-size:17px;font-weight:700;color:var(--ink);margin:0 0 6px">Nothing to revise yet</p>
+        <p style="margin:0 0 16px">On the flashcards, tap ☆ (or press <kbd>S</kbd>) on any card you want to come back to.</p>
+        <a class="btn" href="cards.html">Go to flashcards</a></div>`;
+      return;
+    }
+    const section = (label, deck, items, row) => !items.length ? "" :
+      `<h2><span>${label} · ${items.length}</span><a class="btn ghost" href="cards.html#deck=${deck}&saved=1">▶ Practise these as flashcards</a></h2>
+       <div class="list">${items.map(row).join("")}</div>`;
+    out.innerHTML =
+      section("Problems", "problems", qs, q => { const id = "q:" + q.num, v = VISUAL[q.num];
+        return `<div class="item" style="--c:${DIFF[q.difficulty]}"><div class="bar"></div><div class="in">
+          <div class="meta">${esc(q.difficulty)} · #${q.num} · ${esc(q.pattern)}</div><div class="t">${esc(q.title)}</div>
+          <p class="d">${esc(TASK[q.num] || "")}</p>${EXAMPLE[q.num] ? `<p class="ex">${esc(EXAMPLE[q.num])}</p>` : ""}</div>
+          <div class="act"><a href="${cardLink("problems", id)}">Open card</a>${v ? `<a href="${v}?back=${back("problems", id)}">See it animated</a>` : ""}<button data-id="${esc(id)}">Remove</button></div></div>`; }) +
+      section("Patterns", "patterns", ps, p => { const id = "p:" + p.title, v = PVISUAL[p.title];
+        return `<div class="item" style="--c:${p.color}"><div class="bar"></div><div class="in">
+          <div class="meta">${esc(p.category)}</div><div class="t">${esc(p.title)}</div><p class="d">${esc(p.use)}</p></div>
+          <div class="act"><a href="${cardLink("patterns", id)}">Open card</a>${v ? `<a href="${v}?back=${back("patterns", id)}">See it animated</a>` : ""}<button data-id="${esc(id)}">Remove</button></div></div>`; });
+    out.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => {
+      const s = load(); s.delete(b.dataset.id);
+      try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch (e) {}
+      draw();
+      document.querySelectorAll(".rcount").forEach(el => el.textContent = s.size || "");
+    });
+  }
+  draw();
+})();
+</script>
+<script src="site.js"></script>
+</body>
+</html>

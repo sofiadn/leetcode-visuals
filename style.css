@@ -111,3 +111,6 @@ pre,code,.cx,.code,kbd,pre *{font-variant-ligatures:none!important;font-feature-
 /* link back to the flashcard you came from */
 .backcard{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:8px 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:14px;text-decoration:none;box-shadow:var(--shadow)}
 .backcard:hover{filter:brightness(1.08)}
+.revise-link .rcount{display:inline-block;min-width:18px;margin-left:5px;padding:0 5px;border-radius:999px;background:#d08a12;color:#fff;font-size:11px;line-height:18px;text-align:center}
+.revise-link .rcount:empty{display:none}
+@media (max-width:480px){.topbar .brand .name{display:none}}

@@ -51,7 +51,9 @@
   #savedBtn.on{background:color-mix(in srgb,#d08a12 16%,var(--surface));border-color:#d08a12;color:color-mix(in srgb,#d08a12 80%,var(--ink))}
   .savedhint{display:inline-block;margin:8px 0 0;font-size:12.5px;font-weight:700;color:color-mix(in srgb,#d08a12 85%,var(--ink));background:color-mix(in srgb,#d08a12 13%,transparent);padding:3px 10px;border-radius:999px}
   .body{padding:22px 24px 26px;overflow-y:auto;flex:1;scrollbar-width:thin}
-  .front-center{display:flex;flex-direction:column;justify-content:center}
+  .front-center{display:flex;flex-direction:column}
+  .front-center > :first-child{margin-top:auto}
+  .front-center > :last-child{margin-bottom:auto}
   .bignum{font-size:15px;font-weight:800;color:color-mix(in srgb,var(--c) 75%,var(--ink));letter-spacing:.02em}
   .title{font-size:30px;font-weight:800;line-height:1.15;letter-spacing:-.02em;margin:6px 0 16px}
   .label{font-size:11.5px;font-weight:800;letter-spacing:.07em;color:var(--muted);text-transform:uppercase;margin:18px 0 8px}
@@ -61,6 +63,7 @@
   .pchips span b{color:var(--muted);margin-right:3px}
   .prompts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
   .prompts span{font-size:14px;font-weight:600;color:var(--muted);border:1.5px dashed var(--line);padding:6px 12px;border-radius:999px}
+  .face:not(.backside) .body{padding-bottom:42px}
   .tap{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:12px;font-weight:600;color:var(--muted);opacity:.8;pointer-events:none}
   .small{font-size:13px;font-weight:600;color:var(--muted)}
   .backtitle{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:0 0 12px}
@@ -72,7 +75,11 @@
   .code{background:var(--code-bg);color:var(--code-ink);border-radius:14px;padding:14px 16px;font:clamp(11px,2.9vw,13px)/1.6 var(--mono)}
   .remember{margin:14px 0 0;font-size:15px}
   .say{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
-  .approach{font-size:18px;line-height:1.5;margin:0 0 14px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--c) 9%,var(--surface));border-left:4px solid var(--c)}
+  .approach{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--c) 9%,var(--surface));border-left:4px solid var(--c)}
+  .approach p{margin:0;font-size:17px;line-height:1.5;font-weight:600}
+  .approach ol{margin:10px 0 0;padding:0;list-style:none;counter-reset:st}
+  .approach li{counter-increment:st;display:grid;grid-template-columns:24px 1fr;gap:8px;font-size:15px;line-height:1.45;padding:4px 0}
+  .approach li::before{content:counter(st);width:20px;height:20px;margin-top:1px;border-radius:7px;display:grid;place-items:center;font-size:11.5px;font-weight:800;color:#fff;background:var(--c)}
   .notes{font-size:14px;color:var(--muted);margin:0 0 14px}
   .notes b{color:var(--ink);font-weight:700}
   .codebtn{width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:12px;background:var(--sunken);font-size:14px}
@@ -90,11 +97,17 @@
   #flipBtn{min-width:120px;height:52px;border-radius:26px;background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-size:15px}
   .keys{text-align:center;font-size:13px;color:var(--muted);margin-top:14px}
   kbd{font:600 12px var(--mono);padding:2px 7px;border-radius:6px;border:1px solid var(--line);border-bottom-width:2px;background:var(--surface);color:var(--ink)}
-  @media (max-width:600px){.title{font-size:25px}.body{padding:18px 18px 24px}.callout,.idea{font-size:16px}}
+  .stage{scroll-margin-top:64px}
+  @media (max-width:600px){.title{font-size:25px}.body{padding:18px 18px 24px}.callout,.idea{font-size:16px}
+    .wrap{padding-top:12px}.head{margin-bottom:10px}.head h1{font-size:22px}.head p{display:none}
+    .toolbar{gap:6px;margin-bottom:8px}.toolbar button,.toolbar select{padding:7px 10px;font-size:13px}.seg button{padding:6px 10px}
+    .meter{margin:2px 0 12px}
+    .stage{height:max(380px,calc(100dvh - 300px))}
+    .nav{margin-top:18px}.keys{display:none}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span>LeetCode Visuals</a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a></nav></div></header>
+<header class="topbar"><div class="topbar-in"><a class="brand" href="index.html"><span class="logo">◆</span><span class="name">LeetCode Visuals</span></a><nav><a href="index.html">Themes</a><a href="cards.html">Flashcards</a><a href="revise.html" class="revise-link">★ Revise<b class="rcount"></b></a></nav></div></header>
 <div class="wrap">
   <div class="head">
     <div><h1>Flashcards</h1><p>Say the answer out loud, then flip to check.</p></div>
@@ -103,16 +116,17 @@
     <div class="seg"><button id="deckP" class="on">Patterns<small></small></button><button id="deckQ">Problems<small></small></button></div>
     <select id="filter" aria-label="Filter cards"></select>
     <button id="shuffle">⤮ Shuffle</button>
-    <button id="savedBtn" title="Only cards you saved for later">★ <span id="savedN">0</span> saved</button>
+    <button id="savedBtn" title="Only the cards on your revise list">★ <span id="savedN">0</span> to revise</button>
     <button id="unhideBtn" title="Bring back every hidden card in this deck">⊘ <span id="hiddenN">0</span> hidden · Unhide all</button>
   </div>
   <div class="meter"><div class="progress"><i id="prog"></i></div><span id="count"></span></div>
   <div class="stage" id="stage"><div class="ghost g2"></div><div class="ghost g1"></div></div>
   <div class="nav"><button class="round" id="prev" aria-label="Previous card">←</button><button id="flipBtn">Flip card</button><button class="round" id="next" aria-label="Next card">→</button></div>
-  <p class="keys">Swipe or <kbd>←</kbd> <kbd>→</kbd> to move · tap or <kbd>space</kbd> to flip · <kbd>C</kbd> code · <kbd>S</kbd> save · <kbd>H</kbd> hide</p>
+  <p class="keys">Swipe or <kbd>←</kbd> <kbd>→</kbd> to move · tap or <kbd>space</kbd> to flip · <kbd>C</kbd> code · <kbd>S</kbd> revise later · <kbd>H</kbd> hide</p>
 </div>
 <script src="cards-data.js"></script>
 <script src="cards-code.js"></script>
+<script src="card-links.js"></script>
 <script src="site.js"></script>
 <script>
 (() => {
@@ -120,19 +134,8 @@
   const CODE = window.CARD_CODE || {}, APPROACH = window.CARD_APPROACH || {}, PCODE = window.PATTERN_CODE || {};
   const TASK = window.CARD_TASK || {}, EXAMPLE = window.CARD_EXAMPLE || {};
   const hl = window.highlightPython || (s => s);
-  // problems that have a step-by-step visual on this site
-  const VISUAL = {1: "two-sum.html", 3: "longest-substring.html", 11: "two-pointers.html", 15: "three-sum.html", 19: "linked-list.html",
-    42: "trapping-rain-water.html", 49: "arrays-hashing.html", 56: "intervals.html", 62: "unique-paths.html", 78: "backtracking.html",
-    102: "trees.html", 121: "best-time-stock.html", 198: "dp.html", 200: "graphs.html", 215: "heap-kth.html", 239: "deque.html",
-    560: "prefix-sum.html", 739: "stack.html", 875: "binary-search.html", 1249: "min-remove-parentheses.html", 1762: "ocean-view.html",
-    862: "shortest-subarray.html", 1143: "lcs.html"};
-  // pattern cards whose pattern has a visual on this site
-  const PVISUAL = {"Hashing: seen before?": "two-sum.html", "Hashing: count & group": "arrays-hashing.html", "Prefix sums": "prefix-sum.html",
-    "Two pointers: opposite ends": "two-pointers.html", "Sliding window: grow & shrink": "longest-substring.html", "Sliding window: fixed size k": "deque.html",
-    "Binary search on the answer": "binary-search.html", "Linked list basics": "linked-list.html", "Stack: matching & simulation": "min-remove-parentheses.html",
-    "Monotonic stack": "stack.html", "Heap / top k": "heap-kth.html", "Intervals": "intervals.html", "Tree DFS (recursion)": "nested-list.html",
-    "Tree BFS (level order)": "trees.html", "Graph / grid BFS & DFS": "graphs.html", "Backtracking": "backtracking.html", "1-D DP": "dp.html",
-    "Running best (Kadane)": "best-time-stock.html", "2-D DP": "lcs.html"};
+  const VISUAL = window.CARD_VISUAL || {};
+  const PVISUAL = window.PATTERN_VISUAL || {};
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const DIFF = {EASY: "var(--easy)", MEDIUM: "var(--medium)", HARD: "var(--hard)"};
   const title = s => s.toLowerCase().replace(/(^|[\s/&-])(\w)/g, (m, a, b) => a + b.toUpperCase());
@@ -145,7 +148,7 @@
   const KEY = "lv-saved-v1";
   let saved = new Set(); try { saved = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
   const idOf = c => deck === "patterns" ? "p:" + c.title : "q:" + c.num;
-  const starBtn = c => `<button class="star${saved.has(idOf(c)) ? " on" : ""}" type="button" aria-label="Save for later" title="Save for later (S)">${saved.has(idOf(c)) ? "★" : "☆"}</button>`;
+  const starBtn = c => `<button class="star${saved.has(idOf(c)) ? " on" : ""}" type="button" aria-label="Save to revise" title="Save to revise (S)">${saved.has(idOf(c)) ? "★" : "☆"}</button>`;
   // ---- remember the current card in the address, so visuals can link back ----
   const stateHash = () => list[idx] ? `#deck=${deck}&card=${encodeURIComponent(idOf(list[idx]))}` : "";
   const withBack = page => `${page}?back=${encodeURIComponent("cards.html" + stateHash() + "&side=back")}`;
@@ -211,10 +214,11 @@
     return [`${strip}<div class="body front-center"><div class="bignum">PROBLEM #${c.num}</div><div class="title">${esc(c.title)}</div>
         ${TASK[c.num] ? `<p class="task">${esc(TASK[c.num])}</p>` : ""}
         ${EXAMPLE[c.num] ? `<div class="example"><span>Example</span>${esc(EXAMPLE[c.num])}</div>` : ""}
-        <div class="prompt-main">Say your approach in 1–2 sentences.</div><div class="prompts"><span>Pattern?</span><span>Time &amp; space?</span><span>Edge cases?</span></div></div>`,
+        <div class="prompt-main">Say your approach: the idea, then the steps.</div><div class="prompts"><span>Pattern?</span><span>Time &amp; space?</span><span>Edge cases?</span></div></div>`,
       `${strip}<div class="body"><div class="small">#${c.num} ${esc(c.title)}${EXAMPLE[c.num] ? ` · <span style="font-family:var(--mono);font-weight:600">${esc(EXAMPLE[c.num])}</span>` : ""}</div>
         <div class="say">Approach</div>
-        <p class="approach">${esc(APPROACH[c.num] || c.idea)}</p>
+        ${APPROACH[c.num] ? `<div class="approach"><p>${esc(APPROACH[c.num].idea)}</p><ol>${APPROACH[c.num].steps.map(st => `<li>${esc(st)}</li>`).join("")}</ol></div>`
+                          : `<div class="approach"><p>${esc(c.idea)}</p></div>`}
         <div class="facts"><span class="pattern" style="margin:0">${esc(c.pattern)}</span><span class="cx">${esc(c.complexity)}</span>${v ? `<a class="visual" href="${withBack(v)}">▶ See it animated</a>` : ""}</div>
         ${APPROACH[c.num] ? `<p class="notes"><b>Notes:</b> ${esc(c.idea)}</p>` : ""}
         ${code ? `<button class="codebtn" type="button"><span>Show code</span><span><kbd>C</kbd></span></button><div class="codewrap"><pre class="code">${hl(code)}</pre></div>` : ""}</div>`, DIFF[c.difficulty]];
@@ -227,7 +231,7 @@
     const c = list[idx];
     const el = document.createElement("div");
     el.className = "fc";
-    if (!c) el.innerHTML = `<div class="flipper"><div class="face"><div class="body front-center"><p>${savedOnly ? "No saved cards here yet. Tap ☆ on a card to save it for later." : deckHidden() ? "Every card here is hidden. Use “Unhide all” above to bring them back." : "No cards match this filter."}</p></div></div></div>`;
+    if (!c) el.innerHTML = `<div class="flipper"><div class="face"><div class="body front-center"><p>${savedOnly ? "Nothing to revise in this deck yet. Tap ☆ on a card to add it." : deckHidden() ? "Every card here is hidden. Use “Unhide all” above to bring them back." : "No cards match this filter."}</p></div></div></div>`;
     else {
       const [f, b, color] = faces(c);
       el.style.setProperty("--c", color);
@@ -258,7 +262,14 @@
     cardEl.querySelector(".codebtn span").textContent = open ? "Hide code" : "Show code";
     if (open) wrap.scrollIntoView({block: "nearest", behavior: "smooth"});
   }
-  function flip() { if (!cardEl || !list.length) return; flipped = !flipped; cardEl.classList.toggle("flipped", flipped); }
+  // on a phone, keep the card on screen after moving or flipping
+  function keepInView() {
+    if (window.innerWidth > 700) return;
+    const r = $("stage").getBoundingClientRect();
+    if (r.top < 56 || r.top > window.innerHeight * 0.4) $("stage").scrollIntoView({block: "start", behavior: "smooth"});
+  }
+  function flip() { if (!cardEl || !list.length) return; flipped = !flipped; cardEl.classList.toggle("flipped", flipped);
+    cardEl.querySelectorAll(".body").forEach(b => b.scrollTop = 0); keepInView(); }
   function go(dir) {           // dir: +1 next, -1 previous
     if (list.length < 2 || !cardEl) return;
     const el = cardEl;
@@ -266,7 +277,7 @@
     el.style.transform = `translateX(${-dir * 120}%) rotate(${-dir * 12}deg)`;
     el.style.opacity = "0";
     idx = (idx + dir + list.length) % list.length;
-    setTimeout(() => render(dir), 180);
+    setTimeout(() => { render(dir); keepInView(); }, 180);
   }
 
   function attachDrag(el) {
@@ -322,6 +333,7 @@
     const want = new URLSearchParams(hash.slice(1));
     const wantDeck = want.get("deck") === "problems" ? "problems" : "patterns";
     if (wantDeck !== deck || !list.length) setDeck(wantDeck);
+    if (want.get("saved") === "1" && !savedOnly) { savedOnly = true; buildList(); refreshSavedBtn(); }
     let at = list.findIndex(c => idOf(c) === want.get("card"));
     if (at < 0 && want.get("card")) { filter = "all"; savedOnly = false; buildFilter(); buildList(); refreshSavedBtn(); at = list.findIndex(c => idOf(c) === want.get("card")); }
     if (at >= 0 && at !== idx) { idx = at; }

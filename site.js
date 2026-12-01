@@ -40,6 +40,11 @@
   const here = location.pathname.split("/").pop() || "index.html";
   document.querySelectorAll(".topbar nav a").forEach(a => {
     const href = a.getAttribute("href");
-    if (href === here || (href === "index.html" && here !== "cards.html")) a.classList.add("on");
+    if (href === here || (href === "index.html" && !["cards.html", "revise.html"].includes(here))) a.classList.add("on");
   });
+  // how many cards are on the revise list (starred on the flashcards page)
+  try {
+    const n = JSON.parse(localStorage.getItem("lv-saved-v1") || "[]").length;
+    document.querySelectorAll(".rcount").forEach(el => { el.textContent = n ? n : ""; });
+  } catch (e) {}
 })();
